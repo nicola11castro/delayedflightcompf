@@ -6,7 +6,6 @@ import { CommissionCalculator } from "@/components/commission-calculator";
 import { ClaimStatus } from "@/components/claim-status";
 import { FaqSection } from "@/components/faq-section";
 import { Footer } from "@/components/footer";
-import { ClippyAssistant } from "@/components/clippy-assistant";
 import { useLang } from "@/i18n";
 
 export default function Home() {
@@ -17,36 +16,30 @@ export default function Home() {
       <Hero />
       <TrustIndicators />
 
-      <section id="calculator" className="py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <CommissionCalculator />
-        </div>
+      <section id="claims" className="section scroll-mt-20">
+        <ClaimForm />
       </section>
 
-      <section id="claims" className="py-12 bg-muted/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ClaimForm />
-        </div>
+      <section id="calculator" className="section scroll-mt-20 bg-muted/50 border-y border-border/70">
+        <CommissionCalculator />
       </section>
 
-      <section id="track" className="py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-8">
-            <h2 className="text-2xl font-bold text-foreground mb-4">{t("status.sectionTitle")}</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">{t("status.sectionLead")}</p>
+      <section id="track" className="section scroll-mt-20">
+        <div className="container-page">
+          <div className="max-w-2xl mx-auto text-center mb-10">
+            <p className="eyebrow mb-3">{t("status.eyebrow")}</p>
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold mb-3">{t("status.sectionTitle")}</h2>
+            <p className="lead">{t("status.sectionLead")}</p>
           </div>
           <ClaimStatus />
         </div>
       </section>
 
-      <section id="faq" className="py-12 bg-muted/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <FaqSection />
-        </div>
+      <section id="faq" className="section scroll-mt-20 bg-muted/50 border-t border-border/70">
+        <FaqSection />
       </section>
 
       <Footer />
-      <ClippyAssistant />
     </div>
   );
 }

@@ -75,7 +75,7 @@ export default function SignPoa() {
     <div className="min-h-screen bg-background">
       <Navigation />
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div className="win98-panel">
+        <div className="card-soft">
           <h1 className="text-xl font-bold flex items-center gap-2"><PenTool className="h-5 w-5" />{t("sign.title")}</h1>
           <p className="text-sm text-muted-foreground">{t("sign.lead")}</p>
         </div>
@@ -83,13 +83,13 @@ export default function SignPoa() {
         {isLoading ? (
           <p className="text-sm">{t("common.loading")}</p>
         ) : error || !info ? (
-          <div className="win98-panel text-sm space-y-3">
+          <div className="card-soft text-sm space-y-3">
             <p>{t("sign.invalid")}</p>
             <Link href="/my-claims" className="underline">{t("sign.backToClaims")}</Link>
           </div>
         ) : (
           <>
-            <div className="win98-panel text-sm grid sm:grid-cols-2 gap-2">
+            <div className="card-soft text-sm grid sm:grid-cols-2 gap-2">
               <div><strong>{t("sign.claim")}:</strong> <span className="font-mono">{info.claimId}</span></div>
               <div><strong>{t("sign.flight")}:</strong> {info.flightNumber} · {info.flightDate}<br />{info.departureAirport} → {info.arrivalAirport}</div>
               <div><strong>{t("sign.estimate")}:</strong> {money(info.compensationAmount)}</div>
@@ -97,27 +97,27 @@ export default function SignPoa() {
             </div>
 
             {info.poaSigned || done ? (
-              <div className="win98-panel text-sm space-y-3">
+              <div className="card-soft text-sm space-y-3">
                 <p className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-600" />
                   {done ? t("sign.done") : t("sign.alreadySigned", { date: info.poaSignedAt ? new Date(info.poaSignedAt).toLocaleDateString(locale) : "" })}
                 </p>
                 <div className="flex gap-2 flex-wrap">
-                  <a href={downloadUrl} target="_blank" rel="noreferrer"><Button className="btn-primary text-xs"><Download className="h-3 w-3 mr-1" />{t("sign.download")}</Button></a>
-                  <Link href="/my-claims"><Button variant="outline" className="btn-outline text-xs">{t("sign.backToClaims")}</Button></Link>
+                  <a href={downloadUrl} target="_blank" rel="noreferrer"><Button className="btn-primary text-sm"><Download className="h-3 w-3 mr-1" />{t("sign.download")}</Button></a>
+                  <Link href="/my-claims"><Button variant="outline" className="btn-outline text-sm">{t("sign.backToClaims")}</Button></Link>
                 </div>
               </div>
             ) : (
-              <div className="win98-panel space-y-4">
+              <div className="card-soft space-y-4">
                 <Button type="button" variant="link" className="p-0 h-auto underline text-sm" onClick={() => setShowDoc(true)}>{t("sign.readDoc")}</Button>
 
                 <div>
-                  <label className="block text-xs font-bold mb-1">{t("sign.draw")}</label>
+                  <label className="block text-sm font-medium mb-1">{t("sign.draw")}</label>
                   <SignaturePad onChange={setSignature} clearLabel={t("sign.clear")} />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold mb-1">{t("sign.typedName")}</label>
-                  <Input value={typedName} onChange={(e) => setTypedName(e.target.value)} placeholder={info.passengerName} className="win98-input" autoComplete="name" />
+                  <label className="block text-sm font-medium mb-1">{t("sign.typedName")}</label>
+                  <Input value={typedName} onChange={(e) => setTypedName(e.target.value)} placeholder={info.passengerName} className="input-soft" autoComplete="name" />
                 </div>
 
                 <label className="flex items-start gap-3 text-sm cursor-pointer">

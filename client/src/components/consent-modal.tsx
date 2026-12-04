@@ -20,11 +20,11 @@ export function ConsentModal({ isOpen, onClose, documentType }: ConsentModalProp
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[80vh] win98-panel">
+      <DialogContent className="max-w-3xl max-h-[80vh] card-soft">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold">{title}</DialogTitle>
         </DialogHeader>
-        <ScrollArea className="mt-4 h-[60vh] win98-inset p-4">
+        <ScrollArea className="mt-4 h-[60vh] surface p-4">
           <div className="whitespace-pre-wrap text-sm font-mono">{content}</div>
         </ScrollArea>
         <div className="flex justify-end mt-4">

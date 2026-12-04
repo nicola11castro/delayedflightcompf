@@ -79,7 +79,7 @@ export function SignaturePad({ onChange, clearLabel, height = 160 }: SignaturePa
       <canvas
         ref={canvasRef}
         style={{ width: "100%", height, touchAction: "none" }}
-        className="win98-inset bg-white cursor-crosshair"
+        className="surface bg-white cursor-crosshair"
         onPointerDown={start}
         onPointerMove={move}
         onPointerUp={end}
@@ -87,7 +87,7 @@ export function SignaturePad({ onChange, clearLabel, height = 160 }: SignaturePa
         onPointerCancel={end}
       />
       <div className="flex justify-end">
-        <Button type="button" variant="outline" size="sm" className="win98-button text-xs" onClick={clear} disabled={isEmpty}>
+        <Button type="button" variant="outline" size="sm" className="btn-soft text-xs" onClick={clear} disabled={isEmpty}>
           {clearLabel}
         </Button>
       </div>

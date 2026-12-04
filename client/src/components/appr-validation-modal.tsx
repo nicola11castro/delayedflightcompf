@@ -23,7 +23,7 @@ export function ApprValidationModal({ isOpen, onClose, delayReason, onProceed }:
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="win98-panel max-w-md">
+      <DialogContent className="card-soft max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-sm font-bold">
             <AlertTriangle className="h-4 w-4 text-yellow-600" />
@@ -32,11 +32,11 @@ export function ApprValidationModal({ isOpen, onClose, delayReason, onProceed }:
         </DialogHeader>
 
         <div className="space-y-4">
-          <div className="win98-inset p-3">
+          <div className="surface p-3">
             <p className="text-xs text-foreground leading-relaxed">{t(messageKey)}</p>
           </div>
 
-          <div className="win98-inset p-3 bg-yellow-50 dark:bg-yellow-900/20">
+          <div className="surface p-3 bg-yellow-50 dark:bg-yellow-900/20">
             <h4 className="text-xs font-bold mb-2 text-yellow-800 dark:text-yellow-200">{t("appr.alternatives")}</h4>
             <ul className="text-xs text-yellow-700 dark:text-yellow-300 space-y-1">
               <li>• {t("appr.alt1")}</li>

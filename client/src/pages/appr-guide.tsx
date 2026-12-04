@@ -18,7 +18,7 @@ export function ApprGuide() {
     <div className="min-h-screen bg-background">
       <Navigation />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="win98-panel mb-6">
+        <div className="card-soft mb-6">
           <div className="flex items-center gap-4 mb-4 flex-wrap">
             <Link href="/">
               <Button variant="outline" size="sm" className="btn-secondary">
@@ -31,13 +31,13 @@ export function ApprGuide() {
           <p className="text-sm text-muted-foreground">{t("guide.lead")}</p>
         </div>
 
-        <Card className="win98-panel mb-6">
-          <CardHeader><CardTitle className="text-lg font-bold">{t("guide.overview")}</CardTitle></CardHeader>
+        <Card className="card-soft mb-6">
+          <CardHeader><CardTitle className="text-lg font-semibold">{t("guide.overview")}</CardTitle></CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm">{t("guide.overviewText")}</p>
-            <div className="win98-inset p-4 bg-blue-50 dark:bg-blue-900/20">
-              <h3 className="font-bold text-sm mb-2">{t("guide.amounts")}</h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div className="surface p-4 bg-blue-50 dark:bg-blue-900/20">
+              <h3 className="font-semibold text-sm mb-2">{t("guide.amounts")}</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                 <div>
                   <strong>{t("guide.large")}</strong>
                   <ul className="mt-1 space-y-1">
@@ -63,9 +63,9 @@ export function ApprGuide() {
           </CardContent>
         </Card>
 
-        <Card className="win98-panel mb-6">
+        <Card className="card-soft mb-6">
           <CardHeader>
-            <CardTitle className="text-lg font-bold flex items-center gap-2">
+            <CardTitle className="text-lg font-semibold flex items-center gap-2">
               <CheckCircle className="h-5 w-5 text-green-600" />
               {t("guide.admissible")}
             </CardTitle>
@@ -74,12 +74,12 @@ export function ApprGuide() {
           <CardContent>
             <div className="grid gap-3">
               {admissibleReasons.map((reason) => (
-                <div key={reason.value} className="win98-inset p-3 bg-green-50 dark:bg-green-900/20">
+                <div key={reason.value} className="surface p-3 bg-green-50 dark:bg-green-900/20">
                   <div className="flex items-start gap-2">
                     <CheckCircle className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
                     <div>
-                      <h4 className="font-bold text-sm text-green-800 dark:text-green-200">{dt("reason", reason.value)}</h4>
-                      <p className="text-xs text-green-700 dark:text-green-300 mt-1">{dt("reasonDesc", reason.value)}</p>
+                      <h4 className="font-semibold text-sm text-green-800 dark:text-green-200">{dt("reason", reason.value)}</h4>
+                      <p className="text-sm text-green-700 dark:text-green-300 mt-1">{dt("reasonDesc", reason.value)}</p>
                     </div>
                   </div>
                 </div>
@@ -88,9 +88,9 @@ export function ApprGuide() {
           </CardContent>
         </Card>
 
-        <Card className="win98-panel mb-6">
+        <Card className="card-soft mb-6">
           <CardHeader>
-            <CardTitle className="text-lg font-bold flex items-center gap-2">
+            <CardTitle className="text-lg font-semibold flex items-center gap-2">
               <XCircle className="h-5 w-5 text-red-600" />
               {t("guide.inadmissible")}
             </CardTitle>
@@ -99,12 +99,12 @@ export function ApprGuide() {
           <CardContent>
             <div className="grid gap-3">
               {nonAdmissibleReasons.map((reason) => (
-                <div key={reason.value} className="win98-inset p-3 bg-red-50 dark:bg-red-900/20">
+                <div key={reason.value} className="surface p-3 bg-red-50 dark:bg-red-900/20">
                   <div className="flex items-start gap-2">
                     <XCircle className="h-4 w-4 text-red-600 mt-0.5 flex-shrink-0" />
                     <div>
-                      <h4 className="font-bold text-sm text-red-800 dark:text-red-200">{dt("reason", reason.value)}</h4>
-                      <p className="text-xs text-red-700 dark:text-red-300 mt-1">{dt("reasonDesc", reason.value)}</p>
+                      <h4 className="font-semibold text-sm text-red-800 dark:text-red-200">{dt("reason", reason.value)}</h4>
+                      <p className="text-sm text-red-700 dark:text-red-300 mt-1">{dt("reasonDesc", reason.value)}</p>
                     </div>
                   </div>
                 </div>
@@ -113,16 +113,16 @@ export function ApprGuide() {
           </CardContent>
         </Card>
 
-        <Card className="win98-panel">
-          <CardHeader><CardTitle className="text-lg font-bold">{t("guide.resources")}</CardTitle></CardHeader>
+        <Card className="card-soft">
+          <CardHeader><CardTitle className="text-lg font-semibold">{t("guide.resources")}</CardTitle></CardHeader>
           <CardContent className="space-y-4">
             <Button variant="outline" className="btn-secondary w-full justify-start" onClick={() => window.open("https://otc-cta.gc.ca/eng/air-passenger-protection-regulations", "_blank")}>
               <ExternalLink className="h-4 w-4 mr-2" />
               {t("guide.cta")}
             </Button>
-            <div className="win98-inset p-4 bg-yellow-50 dark:bg-yellow-900/20">
-              <h3 className="font-bold text-sm mb-2 text-yellow-800 dark:text-yellow-200">{t("guide.notes")}</h3>
-              <ul className="text-xs text-yellow-700 dark:text-yellow-300 space-y-1">
+            <div className="surface p-4 bg-yellow-50 dark:bg-yellow-900/20">
+              <h3 className="font-semibold text-sm mb-2 text-yellow-800 dark:text-yellow-200">{t("guide.notes")}</h3>
+              <ul className="text-sm text-yellow-700 dark:text-yellow-300 space-y-1">
                 {(["guide.note1", "guide.note2", "guide.note3", "guide.note4"] as const).map((key) => <li key={key}>• {t(key)}</li>)}
               </ul>
             </div>

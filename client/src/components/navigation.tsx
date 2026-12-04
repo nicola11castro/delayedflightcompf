@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { Plane, Moon, Sun, Menu, X, UserPlus, LogIn, LogOut, User, FolderOpen, Shield } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Plane, Moon, Sun, Menu, X, LogOut, FolderOpen, Shield } from "lucide-react";
 import { useThemeContext } from "@/components/theme-provider";
 import { useAuth } from "@/hooks/useAuth";
 import { useLang } from "@/i18n";
 import { BRAND_NAME } from "@shared/brand";
 
 export function Navigation() {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const { theme, toggleTheme } = useThemeContext();
   const { isAuthenticated, isAdmin, user } = useAuth();
   const { t, lang, setLang } = useLang();
@@ -17,134 +16,116 @@ export function Navigation() {
     { href: "#claims", label: t("nav.submit") },
     { href: "#track", label: t("nav.track") },
     { href: "#calculator", label: t("nav.calculator") },
-    { href: "#faq", label: t("nav.faq") },
     { href: "/pricing", label: t("nav.pricing") },
+    { href: "#faq", label: t("nav.faq") },
   ];
 
-  const scrollToSection = (href: string) => {
+  const go = (href: string) => {
+    setOpen(false);
     if (href.startsWith("/")) {
       window.location.href = href;
-      setIsMobileMenuOpen(false);
       return;
     }
-    const id = href.replace("#", "");
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    } else {
-      window.location.href = `/${href}`;
-    }
-    setIsMobileMenuOpen(false);
+    const el = document.getElementById(href.slice(1));
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+    else window.location.href = `/${href}`;
   };
 
-  const languageButton = (
-    <Button
-      variant="ghost"
-      size="sm"
-      className="win98-button text-xs font-bold"
-      onClick={() => setLang(lang === "en" ? "fr" : "en")}
-      title={t("nav.languageTitle")}
-      aria-label={t("nav.languageTitle")}
-    >
-      {t("nav.language")}
-    </Button>
+  const linkCls = "px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap text-muted-foreground hover:text-foreground hover:bg-muted transition";
+
+  const utilities = (
+    <>
+      <button
+        type="button"
+        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-border hover:bg-muted transition"
+        onClick={() => setLang(lang === "en" ? "fr" : "en")}
+        title={t("nav.languageTitle")}
+        aria-label={t("nav.languageTitle")}
+      >
+        {t("nav.language")}
+      </button>
+      <button type="button" onClick={toggleTheme} className="p-2 rounded-lg hover:bg-muted transition" title={t("nav.theme")} aria-label={t("nav.theme")}>
+        {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+      </button>
+    </>
   );
 
-  const authLinks = (mobile: boolean) => {
-    const cls = `win98-button text-xs ${mobile ? "w-full justify-start" : ""}`;
-    return isAuthenticated ? (
+  const account = (mobile: boolean) =>
+    isAuthenticated ? (
       <>
-        <span className={`text-xs text-muted-foreground ${mobile ? "px-3 py-2" : "px-2"}`}>
-          <User className="h-3 w-3 inline mr-1" />
-          {user?.firstName || user?.email || "User"}
-        </span>
-        <Link href="/my-claims">
-          <Button variant="ghost" size="sm" className={cls}>
-            <FolderOpen className="h-3 w-3 mr-1" />
-            {t("nav.myClaims")}
-          </Button>
+        <Link href="/my-claims" className={`${linkCls} inline-flex items-center gap-1.5 ${mobile ? "w-full" : ""}`} onClick={() => setOpen(false)}>
+          <FolderOpen className="h-4 w-4" />
+          {t("nav.myClaims")}
         </Link>
         {isAdmin && (
-          <Link href="/admin">
-            <Button variant="ghost" size="sm" className={cls}>
-              <Shield className="h-3 w-3 mr-1" />
-              {t("nav.admin")}
-            </Button>
+          <Link href="/admin" className={`${linkCls} inline-flex items-center gap-1.5 ${mobile ? "w-full" : ""}`} onClick={() => setOpen(false)}>
+            <Shield className="h-4 w-4" />
+            {t("nav.admin")}
           </Link>
         )}
-        <a href="/api/logout">
-          <Button variant="ghost" size="sm" className={cls}>
-            <LogOut className="h-3 w-3 mr-1" />
-            {t("nav.logout")}
-          </Button>
+        <a href="/api/logout" className={`${linkCls} inline-flex items-center gap-1.5 ${mobile ? "w-full" : ""}`} title={user?.email ?? ""}>
+          <LogOut className="h-4 w-4" />
+          {t("nav.logout")}
         </a>
       </>
     ) : (
       <>
-        <Link href="/register">
-          <Button variant="ghost" size="sm" className={cls}>
-            <UserPlus className="h-3 w-3 mr-1" />
-            {t("nav.register")}
-          </Button>
+        <Link href="/login" className={`${linkCls} ${mobile ? "w-full inline-block" : ""}`} onClick={() => setOpen(false)}>
+          {t("nav.login")}
         </Link>
-        <Link href="/login">
-          <Button variant="ghost" size="sm" className={cls}>
-            <LogIn className="h-3 w-3 mr-1" />
-            {t("nav.login")}
-          </Button>
+        <Link href="/register" className={`btn-primary !py-2 ${mobile ? "w-full" : ""}`} onClick={() => setOpen(false)}>
+          {t("nav.register")}
         </Link>
       </>
     );
-  };
 
   return (
-    <nav className="bg-background border-b-2 sticky top-0 z-50" style={{ borderStyle: "inset", borderColor: "hsl(var(--border))" }}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-12">
-          <Link href="/" className="flex items-center space-x-2">
-            <Plane className="text-primary text-lg" />
-            <span className="font-bold text-sm text-foreground">{BRAND_NAME}</span>
+    <header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+      <div className="container-page">
+        <div className="flex h-16 items-center justify-between gap-4">
+          <Link href="/" className="flex items-center gap-2 no-underline">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground">
+              <Plane className="h-4 w-4" />
+            </span>
+            <span className="font-display text-lg font-semibold tracking-tight">{BRAND_NAME}</span>
           </Link>
 
-          {/* Desktop */}
-          <div className="hidden md:flex items-center space-x-2">
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Main">
             {navItems.map((item) => (
-              <button key={item.href} onClick={() => scrollToSection(item.href)} className="win98-button text-xs">
+              <button key={item.href} type="button" onClick={() => go(item.href)} className={linkCls}>
                 {item.label}
               </button>
             ))}
-            {authLinks(false)}
-            {languageButton}
-            <Button variant="ghost" size="sm" onClick={toggleTheme} className="win98-button" title={t("nav.theme")} aria-label={t("nav.theme")}>
-              {theme === "dark" ? <Sun className="h-3 w-3" /> : <Moon className="h-3 w-3" />}
-            </Button>
+          </nav>
+
+          <div className="hidden lg:flex items-center gap-2">
+            {utilities}
+            <span className="mx-1 h-6 w-px bg-border" aria-hidden />
+            {account(false)}
           </div>
 
-          {/* Mobile toggle */}
-          <div className="md:hidden flex items-center space-x-2">
-            {languageButton}
-            <Button variant="ghost" size="sm" onClick={toggleTheme} className="win98-button" aria-label={t("nav.theme")}>
-              {theme === "dark" ? <Sun className="h-3 w-3" /> : <Moon className="h-3 w-3" />}
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="win98-button" aria-label="Menu">
-              {isMobileMenuOpen ? <X className="h-3 w-3" /> : <Menu className="h-3 w-3" />}
-            </Button>
+          <div className="lg:hidden flex items-center gap-1">
+            {utilities}
+            <button type="button" onClick={() => setOpen(!open)} className="p-2 rounded-lg hover:bg-muted" aria-label="Menu" aria-expanded={open}>
+              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
         </div>
 
-        {isMobileMenuOpen && (
-          <div className="md:hidden py-2 win98-inset">
-            <div className="flex flex-col space-y-1">
+        {open && (
+          <div className="lg:hidden pb-4 animate-fade-in">
+            <div className="flex flex-col gap-1 rounded-2xl border border-border bg-card p-2">
               {navItems.map((item) => (
-                <button key={item.href} onClick={() => scrollToSection(item.href)} className="win98-button text-xs text-left">
+                <button key={item.href} type="button" onClick={() => go(item.href)} className={`${linkCls} text-left`}>
                   {item.label}
                 </button>
               ))}
-              {authLinks(true)}
+              <div className="my-1 h-px bg-border" />
+              <div className="flex flex-col gap-1 p-1">{account(true)}</div>
             </div>
           </div>
         )}
       </div>
-    </nav>
+    </header>
   );
 }

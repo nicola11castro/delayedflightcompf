@@ -161,11 +161,12 @@ export function FaqSection() {
     : displayFaqs;
 
   return (
-    <section className="py-12 bg-background">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h2 className="font-bold text-2xl mb-4">{t("faq.title")}</h2>
-          <p className="text-sm text-muted-foreground mb-6">{t("faq.lead")}</p>
+    <section>
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-10">
+          <p className="eyebrow mb-3">{t("faq.eyebrow")}</p>
+          <h2 className="font-display text-3xl sm:text-4xl font-semibold mb-3">{t("faq.title")}</h2>
+          <p className="lead mb-8">{t("faq.lead")}</p>
           
           {/* Search Input with Voice */}
           <div className="max-w-md mx-auto mb-8">
@@ -305,7 +306,7 @@ export function FaqSection() {
         )}
 
         {/* AI Chatbot Integration */}
-        <div className="mt-12 win98-panel p-8 text-center">
+        <div className="mt-12 card-soft p-8 text-center">
           <h3 className="font-semibold text-lg mb-4">
             <Bot className="inline w-6 h-6 text-primary mr-2" />
             {t("faq.stillTitle")}

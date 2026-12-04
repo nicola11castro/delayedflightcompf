@@ -230,31 +230,32 @@ export function ClaimForm() {
   const message = (msg?: string) => (msg && msg.includes(".") && !msg.includes(" ") ? dt("", msg, msg) : msg);
 
   return (
-    <section className="py-8 bg-background">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="win98-panel mb-6">
-          <h2 className="text-lg font-bold text-foreground mb-2">{t("claim.title")}</h2>
-          <p className="text-sm text-muted-foreground">{t("claim.lead")}</p>
+    <section>
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-2xl mb-8">
+          <p className="eyebrow mb-3">{t("claim.eyebrow")}</p>
+          <h2 className="font-display text-3xl sm:text-4xl font-semibold mb-3">{t("claim.title")}</h2>
+          <p className="lead">{t("claim.lead")}</p>
         </div>
 
         {submittedClaim && (
-          <div className="win98-panel mb-6" role="status">
-            <h3 className="font-bold text-sm mb-2 flex items-center gap-2">
-              <Check className="h-4 w-4 text-secondary" />
+          <div className="card-soft mb-6 border-secondary/30 animate-slide-up" role="status">
+            <h3 className="font-semibold text-xl mb-2 flex items-center gap-2">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-secondary/15 text-secondary"><Check className="h-4 w-4" /></span>
               {t("claim.received")}
             </h3>
-            <p className="text-xs mb-2">{t("claim.saveId")}</p>
-            <div className="win98-inset p-2 font-mono text-sm select-all">{submittedClaim.claimId}</div>
+            <p className="text-sm text-muted-foreground mb-2">{t("claim.saveId")}</p>
+            <div className="surface p-3 font-mono text-base select-all tracking-wide">{submittedClaim.claimId}</div>
             {submittedClaim.compensationAmount && Number(submittedClaim.compensationAmount) > 0 && (
-              <p className="text-xs mt-2">{t("claim.estimate", { amount: `$${Number(submittedClaim.compensationAmount).toFixed(0)}` })}</p>
+              <p className="text-sm mt-3">{t("claim.estimate", { amount: `$${Number(submittedClaim.compensationAmount).toFixed(0)}` })}</p>
             )}
-            {submittedClaim.estimate?.needsReview && <p className="text-xs mt-1 text-muted-foreground">{t("claim.reviewPending")}</p>}
+            {submittedClaim.estimate?.needsReview && <p className="text-sm mt-1 text-muted-foreground">{t("claim.reviewPending")}</p>}
 
             {submittedClaim.triageResult && (() => {
               const r = submittedClaim.triageResult;
               return (
-                <div className={`win98-inset p-3 mt-3 text-xs space-y-1 ${r.tier === "ineligible" ? "bg-red-50 dark:bg-red-900/20" : r.tier === "strong" ? "bg-green-50 dark:bg-green-900/20" : ""}`}>
-                  <strong className="text-sm">{t(`result.${r.tier}` as TranslationKey)}</strong>
+                <div className={`surface p-4 mt-4 text-sm space-y-1.5 ${r.tier === "ineligible" ? "!bg-destructive/5 !border-destructive/20" : r.tier === "strong" ? "!bg-secondary/5 !border-secondary/25" : "!bg-accent/5 !border-accent/30"}`}>
+                  <strong className="text-base">{t(`result.${r.tier}` as TranslationKey)}</strong>
                   {r.partySize > 1 && r.perPassenger > 0 && <div>{t("result.party", { n: r.partySize, amount: `$${r.perPassenger}`, total: r.partyTotal })}</div>}
                   <div>{r.recommendedPath === "managed" ? t("result.recommendManaged") : r.recommendedPath === "kit" ? t("result.recommendKit") : t("result.recommendNone")}</div>
                   <ul className="list-disc list-inside">
@@ -266,34 +267,32 @@ export function ClaimForm() {
 
             {submittedClaim.triageResult?.tier !== "ineligible" && (
               <>
-                <h4 className="font-bold text-sm mt-4 mb-2">{t("choice.title")}</h4>
-                <div className="grid sm:grid-cols-2 gap-3">
-                  <div className={`win98-inset p-3 space-y-2 ${submittedClaim.triageResult?.recommendedPath === "kit" ? "ring-2 ring-accent" : ""}`}>
-                    <strong className="text-sm">{t("choice.kitTitle")}</strong>
-                    <p className="text-xs">{t("choice.kitLead")}</p>
-                    <a href={submittedClaim.kitUrl ?? `/kit/${encodeURIComponent(submittedClaim.claimId)}`}><Button type="button" size="sm" className="btn-accent text-xs">{t("choice.kitButton")}</Button></a>
+                <h4 className="font-semibold text-lg mt-6 mb-3">{t("choice.title")}</h4>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className={`rounded-2xl border p-5 space-y-3 bg-card ${submittedClaim.triageResult?.recommendedPath === "kit" ? "border-primary ring-2 ring-primary/20" : "border-border"}`}>
+                    {submittedClaim.triageResult?.recommendedPath === "kit" && <span className="eyebrow !text-primary">{t("choice.recommended")}</span>}
+                    <strong className="block text-base">{t("choice.kitTitle")}</strong>
+                    <p className="text-sm text-muted-foreground">{t("choice.kitLead")}</p>
+                    <a href={submittedClaim.kitUrl ?? `/kit/${encodeURIComponent(submittedClaim.claimId)}`} className={submittedClaim.triageResult?.recommendedPath === "kit" ? "btn-primary" : "btn-outline"}>{t("choice.kitButton")}</a>
                   </div>
-                  <div className={`win98-inset p-3 space-y-2 ${submittedClaim.triageResult?.recommendedPath === "managed" ? "ring-2 ring-accent" : ""}`}>
-                    <strong className="text-sm">{t("choice.managedTitle")}</strong>
-                    <p className="text-xs">{t("choice.managedLead")}</p>
-                    <a href={submittedClaim.poaSignUrl ?? "/my-claims"}><Button type="button" size="sm" className="btn-primary text-xs">{t("choice.managedButton")}</Button></a>
+                  <div className={`rounded-2xl border p-5 space-y-3 bg-card ${submittedClaim.triageResult?.recommendedPath === "managed" ? "border-primary ring-2 ring-primary/20" : "border-border"}`}>
+                    {submittedClaim.triageResult?.recommendedPath === "managed" && <span className="eyebrow !text-primary">{t("choice.recommended")}</span>}
+                    <strong className="block text-base">{t("choice.managedTitle")}</strong>
+                    <p className="text-sm text-muted-foreground">{t("choice.managedLead")}</p>
+                    <a href={submittedClaim.poaSignUrl ?? "/my-claims"} className={submittedClaim.triageResult?.recommendedPath === "managed" ? "btn-primary" : "btn-outline"}>{t("choice.managedButton")}</a>
                   </div>
                 </div>
               </>
             )}
 
-            <div className="flex gap-2 mt-3">
-              <Button type="button" variant="outline" className="btn-outline text-xs" onClick={() => document.getElementById("track")?.scrollIntoView({ behavior: "smooth" })}>
-                {t("claim.track")}
-              </Button>
-              <Button type="button" variant="outline" className="btn-outline text-xs" onClick={() => setSubmittedClaim(null)}>
-                {t("claim.another")}
-              </Button>
+            <div className="flex flex-wrap gap-4 mt-5 text-sm">
+              <button type="button" className="underline text-muted-foreground hover:text-foreground" onClick={() => document.getElementById("track")?.scrollIntoView({ behavior: "smooth" })}>{t("claim.track")}</button>
+              <button type="button" className="underline text-muted-foreground hover:text-foreground" onClick={() => setSubmittedClaim(null)}>{t("claim.another")}</button>
             </div>
           </div>
         )}
 
-        <Card className="shadow-xl">
+        <Card className="card-soft !p-0 overflow-hidden">
           <CardHeader>
             <div className="mb-4">
               <div className="flex items-center justify-between mb-4">
@@ -309,13 +308,13 @@ export function ClaimForm() {
               <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="space-y-6">
                 {currentStep === 1 && (
                   <div className="space-y-6">
-                    <div className="win98-inset p-3 flex flex-wrap items-center gap-3">
+                    <div className="surface p-3 flex flex-wrap items-center gap-3">
                       <input type="file" accept="image/*" capture="environment" id="boarding-pass-scan" className="hidden" onChange={handleScan} disabled={!!scanState} />
-                      <label htmlFor="boarding-pass-scan" className={`win98-button inline-flex items-center text-xs px-3 py-2 ${scanState ? "opacity-60" : "cursor-pointer"}`}>
+                      <label htmlFor="boarding-pass-scan" className={`btn-soft inline-flex items-center text-sm px-3 py-2 ${scanState ? "opacity-60" : "cursor-pointer"}`}>
                         {scanState ? <Loader2 className="h-3 w-3 mr-2 animate-spin" /> : <ScanLine className="h-3 w-3 mr-2" />}
                         {scanState ?? t("scan.button")}
                       </label>
-                      <span className="text-xs text-muted-foreground flex-1">{t("scan.help")}</span>
+                      <span className="text-sm text-muted-foreground flex-1">{t("scan.help")}</span>
                     </div>
 
                     <div className="grid md:grid-cols-2 gap-6">
@@ -354,7 +353,7 @@ export function ClaimForm() {
 
                     <div className="border-t pt-6">
                       <h3 className="font-semibold text-lg mb-1">{t("claim.passengerInfo")}</h3>
-                      {user && <p className="text-xs text-muted-foreground mb-3">{t("claim.prefilled")}</p>}
+                      {user && <p className="text-sm text-muted-foreground mb-3">{t("claim.prefilled")}</p>}
                       <div className="grid md:grid-cols-2 gap-6">
                         <FormField control={form.control} name="passengerName" render={({ field, fieldState }) => (
                           <FormItem>
@@ -424,7 +423,7 @@ export function ClaimForm() {
                                 </SelectContent>
                               </Select>
                             </FormControl>
-                            <p className="text-xs text-muted-foreground">{t("claim.reasonHelp")}</p>
+                            <p className="text-sm text-muted-foreground">{t("claim.reasonHelp")}</p>
                             <FormMessage>{message(fieldState.error?.message)}</FormMessage>
                           </FormItem>
                         )} />
@@ -433,9 +432,9 @@ export function ClaimForm() {
                           <FormItem>
                             <FormLabel>{t("claim.vouchers")}</FormLabel>
                             <FormControl>
-                              <Input placeholder={t("claim.vouchersPlaceholder")} className="win98-inset" value={field.value || ""} onChange={field.onChange} onBlur={field.onBlur} name={field.name} />
+                              <Input placeholder={t("claim.vouchersPlaceholder")} className="h-11" value={field.value || ""} onChange={field.onChange} onBlur={field.onBlur} name={field.name} />
                             </FormControl>
-                            <p className="text-xs text-muted-foreground">{t("claim.vouchersHelp")}</p>
+                            <p className="text-sm text-muted-foreground">{t("claim.vouchersHelp")}</p>
                           </FormItem>
                         )} />
                       </div>
@@ -453,7 +452,7 @@ export function ClaimForm() {
                       <p className="mb-2">{t("claim.uploadLead")}</p>
                       <p className="text-sm text-muted-foreground mb-4">{t("claim.uploadHelp")}</p>
                       <input type="file" multiple accept=".pdf,.png,.jpg,.jpeg" onChange={handleFileUpload} className="hidden" id="file-upload" />
-                      <label htmlFor="file-upload" className="win98-button inline-block cursor-pointer text-sm px-4 py-2">
+                      <label htmlFor="file-upload" className="btn-soft inline-block cursor-pointer text-sm px-4 py-2">
                         <FileText className="inline w-4 h-4 mr-2" />
                         {t("claim.chooseFiles")}
                       </label>
@@ -463,11 +462,11 @@ export function ClaimForm() {
                       <div className="space-y-2">
                         <h4 className="font-medium text-sm">{t("claim.uploadedFiles")}</h4>
                         {uploadedFiles.map((file, index) => (
-                          <div key={`${file.name}-${index}`} className="flex items-center justify-between p-3 win98-inset text-sm">
+                          <div key={`${file.name}-${index}`} className="flex items-center justify-between p-3 surface text-sm">
                             <div className="flex items-center gap-2 min-w-0">
                               <FileText className="h-4 w-4 flex-shrink-0" />
                               <span className="truncate">{file.name}</span>
-                              <span className="text-xs text-muted-foreground flex-shrink-0">({(file.size / 1024 / 1024).toFixed(1)} MB)</span>
+                              <span className="text-sm text-muted-foreground flex-shrink-0">({(file.size / 1024 / 1024).toFixed(1)} MB)</span>
                             </div>
                             <Button type="button" variant="ghost" size="sm" onClick={() => removeFile(index)}>{t("claim.remove")}</Button>
                           </div>
@@ -479,13 +478,13 @@ export function ClaimForm() {
 
                 {currentStep === 4 && (
                   <div className="space-y-6">
-                    <div className="commission-highlight">
+                    <div className="card-soft">
                       <h4 className="font-semibold text-lg mb-3">
                         <Handshake className="inline w-5 h-5 text-primary mr-2" />
                         {t("claim.consentsTitle")}
                       </h4>
 
-                      <div className="win98-inset p-4 mb-4">
+                      <div className="surface p-4 mb-4">
                         <p className="text-sm mb-3"><strong>{t("claim.feeTitle")}</strong></p>
                         <ul className="text-sm space-y-1">
                           {(["claim.fee1", "claim.fee2", "claim.fee3", "claim.fee4"] as const).map((key) => (
@@ -504,13 +503,13 @@ export function ClaimForm() {
                           <FormControl><Checkbox checked={field.value || false} onCheckedChange={field.onChange} /></FormControl>
                           <div className="space-y-1 leading-none">
                             <FormLabel className="text-sm font-medium">{t("claim.commissionAgree")}</FormLabel>
-                            <p className="text-xs text-muted-foreground">{t("claim.commissionAgreeHelp")}</p>
+                            <p className="text-sm text-muted-foreground">{t("claim.commissionAgreeHelp")}</p>
                             <FormMessage>{message(fieldState.error?.message)}</FormMessage>
                           </div>
                         </FormItem>
                       )} />
                       {form.formState.errors.allClaimConsentsAccepted && (
-                        <p className="text-xs text-destructive mt-2">{message(form.formState.errors.allClaimConsentsAccepted.message)}</p>
+                        <p className="text-sm text-destructive mt-2">{message(form.formState.errors.allClaimConsentsAccepted.message)}</p>
                       )}
                     </div>
                   </div>

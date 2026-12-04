@@ -1,378 +1,176 @@
-@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/*
+  Design system — calm, warm, trustworthy.
+  Tokens are HSL triplets consumed by Tailwind as hsl(var(--x) / alpha).
+*/
 :root {
-  /* Windows 98 retro theme */
-  --win98-silver: 192 192 192;             /* Classic silver #C0C0C0 */
-  --win98-dark-gray: 128 128 128;          /* Dark gray #808080 */
-  --win98-light-gray: 223 223 223;         /* Light gray #DFDFDF */
-  --win98-white: 255 255 255;              /* White #FFFFFF */
-  --win98-black: 0 0 0;                    /* Black #000000 */
-  --win98-blue: 0 0 128;                   /* Classic blue #000080 */
-  --win98-teal: 0 128 128;                 /* Teal #008080 */
-  
-  --background: 0 0% 75%;                  /* Win98 silver background */
-  --foreground: 0 0% 0%;                   /* Black text */
-  --muted: 0 0% 87%;                       /* Light gray for muted areas */
-  --muted-foreground: 0 0% 25%;            /* Dark gray for muted text */
-  --popover: 0 0% 75%;                     /* Silver popover */
-  --popover-foreground: 0 0% 0%;           /* Black text */
-  --card: 0 0% 75%;                        /* Silver card background */
-  --card-foreground: 0 0% 0%;              /* Black card text */
-  --border: 0 0% 50%;                      /* Gray borders */
-  --input: 0 0% 100%;                      /* White input background */
-  --primary: 240 100% 25%;                 /* Classic blue primary */
-  --primary-foreground: 0 0% 100%;         /* White text on primary */
-  --secondary: 180 100% 25%;               /* Teal secondary */
-  --secondary-foreground: 0 0% 100%;       /* White text on secondary */
-  --accent: 60 100% 50%;                   /* Yellow accent */
-  --accent-foreground: 0 0% 0%;            /* Black text on accent */
-  --destructive: 0 100% 50%;               /* Red for destructive actions */
-  --destructive-foreground: 0 0% 100%;     /* White text on red */
-  --ring: 240 100% 25%;                    /* Blue focus ring */
-  --radius: 0rem;                          /* No rounded corners */
-}
+  --background: 40 33% 98%;          /* warm off-white paper */
+  --foreground: 222 30% 14%;         /* ink */
+  --card: 0 0% 100%;
+  --card-foreground: 222 30% 14%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 30% 14%;
+  --muted: 40 24% 94%;               /* soft sand */
+  --muted-foreground: 222 12% 42%;
+  --border: 40 16% 87%;
+  --input: 40 14% 82%;               /* input border */
+  --primary: 199 62% 30%;            /* deep calm blue */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 158 38% 34%;          /* reassuring green */
+  --secondary-foreground: 0 0% 100%;
+  --accent: 32 92% 56%;              /* warm amber, used sparingly */
+  --accent-foreground: 222 30% 14%;
+  --destructive: 4 66% 48%;
+  --destructive-foreground: 0 0% 100%;
+  --ring: 199 62% 40%;
+  --radius: 0.875rem;
 
-/* Light mode - if user toggles to light */
-.light {
-  --background: 300 50% 98%;               /* Very light purple background */
-  --foreground: 270 100% 15%;              /* Very dark purple text */
-  --muted: 300 30% 90%;                    /* Light muted areas */
-  --muted-foreground: 270 60% 40%;         /* Medium purple for muted text */
-  --popover: 300 50% 99%;                  /* Very light popover */
-  --popover-foreground: 270 100% 15%;      /* Very dark purple */
-  --card: 300 50% 99%;                     /* Very light card background */
-  --card-foreground: 270 100% 15%;         /* Very dark card text */
-  --border: 320 100% 50%;                  /* Hot pink borders */
-  --input: 300 50% 99%;                    /* Very light input background */
-  --primary: 180 100% 30%;                 /* Dark cyan primary */
-  --primary-foreground: 0 0% 100%;         /* White text on primary */
-  --secondary: 320 100% 40%;               /* Dark hot pink secondary */
-  --secondary-foreground: 0 0% 100%;       /* White text on secondary */
-  --accent: 30 100% 45%;                   /* Dark orange accent */
-  --accent-foreground: 0 0% 100%;          /* White text on accent */
-  --destructive: 0 100% 50%;               /* Red for destructive actions */
-  --destructive-foreground: 0 0% 100%;     /* White text on red */
-  --ring: 180 100% 30%;                    /* Dark cyan focus ring */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
 }
 
 .dark {
-  /* Dark Windows 98 theme */
-  --background: 0 0% 25%;                  /* Dark gray background */
-  --foreground: 0 0% 87%;                  /* Light gray text */
-  --muted: 0 0% 35%;                       /* Medium gray for muted areas */
-  --muted-foreground: 0 0% 75%;            /* Light gray for muted text */
-  --popover: 0 0% 25%;                     /* Dark gray popover */
-  --popover-foreground: 0 0% 87%;          /* Light gray text */
-  --card: 0 0% 25%;                        /* Dark gray card background */
-  --card-foreground: 0 0% 87%;             /* Light gray card text */
-  --border: 0 0% 50%;                      /* Medium gray borders */
-  --input: 0 0% 20%;                       /* Darker input background */
-  --primary: 240 100% 60%;                 /* Brighter blue primary */
-  --primary-foreground: 0 0% 100%;         /* White text on primary */
-  --secondary: 180 100% 40%;               /* Brighter teal secondary */
-  --secondary-foreground: 0 0% 100%;       /* White text on secondary */
-  --accent: 60 100% 60%;                   /* Brighter yellow accent */
-  --accent-foreground: 0 0% 0%;            /* Black text on accent */
-  --destructive: 0 100% 60%;               /* Brighter red */
-  --destructive-foreground: 0 0% 100%;     /* White text on red */
-  --ring: 240 100% 60%;                    /* Bright blue focus ring */
+  --background: 222 28% 9%;
+  --foreground: 40 20% 93%;
+  --card: 222 24% 12%;
+  --card-foreground: 40 20% 93%;
+  --popover: 222 24% 12%;
+  --popover-foreground: 40 20% 93%;
+  --muted: 222 18% 16%;
+  --muted-foreground: 220 10% 68%;
+  --border: 222 14% 22%;
+  --input: 222 14% 28%;
+  --primary: 199 60% 60%;
+  --primary-foreground: 222 30% 10%;
+  --secondary: 158 40% 52%;
+  --secondary-foreground: 222 30% 10%;
+  --accent: 32 90% 62%;
+  --accent-foreground: 222 30% 10%;
+  --destructive: 4 70% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --ring: 199 60% 60%;
 }
 
-/* Windows 98 body styles */
-body {
-  font-family: 'MS Sans Serif', sans-serif;
-  background: hsl(var(--background));
-  color: hsl(var(--foreground));
-  font-size: 11px;
-  line-height: 1.2;
-}
-
-/* Windows 98 button styles */
-.win98-button {
-  background: hsl(var(--background));
-  border: 2px outset hsl(var(--border));
-  padding: 2px 6px;
-  font-family: 'MS Sans Serif', sans-serif;
-  font-size: 11px;
-  cursor: pointer;
-  transition: none;
-}
-
-.win98-button:hover {
-  background: hsl(var(--muted));
-}
-
-.win98-button:active {
-  border: 2px inset hsl(var(--border));
-}
-
-/* Windows 98 card styles */
-.win98-panel {
-  background: hsl(var(--card));
-  border: 2px outset hsl(var(--border));
-  padding: 8px;
-}
-
-.win98-inset {
-  background: hsl(var(--input));
-  border: 2px inset hsl(var(--border));
-  padding: 4px;
-}
-
-/* Windows 98 dropdown styles */
-.win98-dropdown {
-  background: hsl(var(--popover)) !important;
-  border: 2px outset hsl(var(--border)) !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-}
-
-.win98-dropdown-item {
-  background: hsl(var(--popover)) !important;
-  color: hsl(var(--popover-foreground)) !important;
-}
-
-.win98-dropdown-item:hover {
-  background: hsl(var(--primary)) !important;
-  color: hsl(var(--primary-foreground)) !important;
-}
-
-/* Clippy animations */
-@keyframes clippy-bounce {
-  0%, 20%, 50%, 80%, 100% {
-    transform: translateY(0);
+@layer base {
+  * {
+    @apply border-border;
   }
-  40% {
-    transform: translateY(-5px);
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
   }
-  60% {
-    transform: translateY(-3px);
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
+    font-feature-settings: "cv11", "ss01";
   }
-}
-
-@keyframes cone-wobble {
-  0%, 100% {
-    transform: translateY(0) rotate(0deg);
+  h1, h2, h3, h4 {
+    @apply text-foreground;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
   }
-  25% {
-    transform: translateY(-1px) rotate(2deg);
+  .font-display {
+    font-family: var(--font-display);
+    font-variation-settings: "opsz" 72, "SOFT" 50;
+    letter-spacing: -0.02em;
   }
-  50% {
-    transform: translateY(0) rotate(0deg);
+  a {
+    @apply underline-offset-4;
   }
-  75% {
-    transform: translateY(-1px) rotate(-2deg);
+  ::selection {
+    background: hsl(var(--accent) / 0.35);
   }
-}
-
-.clippy-character {
-  animation: cone-wobble 3s ease-in-out infinite;
-}
-
-.clippy-character:hover {
-  animation: cone-wobble 0.8s ease-in-out infinite;
-}
-
-/* Speech bubble animation */
-@keyframes bubble-pop {
-  0% {
-    transform: scale(0.8) translateY(10px);
-    opacity: 0;
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
-  50% {
-    transform: scale(1.05) translateY(-2px);
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: hsl(var(--muted-foreground) / 0.35); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.55); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
-  100% {
-    transform: scale(1) translateY(0);
-    opacity: 1;
-  }
-}
-
-.clippy-bubble {
-  animation: bubble-pop 0.3s ease-out;
-}
-
-/* Retro glow effect */
-.retro-glow {
-  text-shadow: 0 0 10px currentColor;
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.8; }
-}
-
-/* Retro grid background */
-.retro-grid {
-  background-image: 
-    linear-gradient(hsl(var(--border) / 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, hsl(var(--border) / 0.1) 1px, transparent 1px);
-  background-size: 20px 20px;
 }
 
 @layer components {
+  /* Surfaces */
+  .card-soft {
+    @apply bg-card text-card-foreground rounded-2xl border border-border p-5;
+    box-shadow: 0 1px 2px hsl(222 30% 14% / 0.04), 0 8px 24px -16px hsl(222 30% 14% / 0.12);
+  }
+  .surface {
+    @apply rounded-xl border border-border/70 bg-muted/60 p-3;
+  }
+  .border-soft {
+    @apply rounded-xl border border-border;
+  }
+  .topbar {
+    @apply sticky top-0 z-40 flex items-center gap-3 border-b border-border bg-card/90 px-4 py-2 text-sm backdrop-blur;
+  }
+
+  /* Controls */
   .btn-primary {
-    @apply bg-primary text-primary-foreground font-bold py-2 px-4 inline-flex items-center justify-center;
-    background: hsl(var(--primary));
-    border: 2px outset hsl(var(--border));
-    font-family: 'MS Sans Serif', sans-serif;
-    font-size: 11px;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 active:translate-y-px disabled:opacity-50 disabled:pointer-events-none;
+    box-shadow: 0 1px 2px hsl(var(--primary) / 0.25);
   }
-
-  .btn-secondary {
-    @apply bg-secondary text-secondary-foreground font-bold py-2 px-4 inline-flex items-center justify-center;
-    background: hsl(var(--secondary));
-    border: 2px outset hsl(var(--border));
-    font-family: 'MS Sans Serif', sans-serif;
-    font-size: 11px;
-  }
-
   .btn-accent {
-    @apply bg-accent text-accent-foreground font-bold py-2 px-4 inline-flex items-center justify-center;
-    background: hsl(var(--accent));
-    border: 2px outset hsl(var(--border));
-    font-family: 'MS Sans Serif', sans-serif;
-    font-size: 11px;
+    @apply btn-primary;
   }
-
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-secondary px-5 py-2.5 text-sm font-semibold text-secondary-foreground transition hover:bg-secondary/90 disabled:opacity-50;
+  }
   .btn-outline {
-    @apply text-primary hover:bg-primary hover:text-primary-foreground font-bold py-2 px-4 inline-flex items-center justify-center;
-    background: hsl(var(--background));
-    border: 2px outset hsl(var(--border));
-    font-family: 'MS Sans Serif', sans-serif;
-    font-size: 11px;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition hover:bg-muted disabled:opacity-50;
   }
+  .btn-soft {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground transition hover:bg-muted disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .input-soft {
+    @apply w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/40 focus:border-ring;
+  }
+  textarea.input-soft { @apply min-h-[90px]; }
 
-  .commission-highlight {
-    @apply win98-panel;
+  /* Tables */
+  .table-clean {
+    @apply w-full text-sm;
   }
+  .table-clean th {
+    @apply text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground py-2 px-2 border-b border-border;
+  }
+  .table-clean td {
+    @apply py-2.5 px-2 border-b border-border/70 align-top;
+  }
+  .table-clean tr:last-child td { @apply border-b-0; }
 
-  .claim-status-submitted {
-    @apply bg-blue-500/20 text-blue-300 border border-blue-500/50;
-  }
+  /* Claim status chips */
+  .claim-status-submitted { @apply bg-primary/10 text-primary border border-primary/20; }
+  .claim-status-under-review { @apply bg-accent/15 text-accent-foreground border border-accent/30; }
+  .claim-status-approved { @apply bg-secondary/10 text-secondary border border-secondary/20; }
+  .claim-status-rejected { @apply bg-destructive/10 text-destructive border border-destructive/20; }
+  .claim-status-paid { @apply bg-secondary/15 text-secondary border border-secondary/30; }
 
-  .claim-status-under-review {
-    @apply bg-yellow-500/20 text-yellow-300 border border-yellow-500/50;
-  }
-
-  .claim-status-approved {
-    @apply bg-green-500/20 text-green-300 border border-green-500/50;
-  }
-
-  .claim-status-rejected {
-    @apply bg-red-500/20 text-red-300 border border-red-500/50;
-  }
-
-  .claim-status-paid {
-    @apply bg-emerald-500/20 text-emerald-300 border border-emerald-500/50;
-  }
+  /* Section rhythm */
+  .section { @apply py-16 sm:py-20; }
+  .container-page { @apply max-w-6xl mx-auto px-4 sm:px-6 lg:px-8; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground; }
+  .lead { @apply text-base sm:text-lg text-muted-foreground; }
 }
 
 @layer utilities {
-  .animate-fade-in {
-    animation: fadeIn 0.5s ease-in-out;
+  .animate-fade-in { animation: fadeIn 0.5s ease-in-out; }
+  .animate-slide-up { animation: slideUp 0.6s ease-out; }
+  .spinner {
+    @apply inline-block w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin;
   }
-
-  .animate-slide-up {
-    animation: slideUp 0.6s ease-out;
-  }
-
-  .text-gradient {
-    @apply bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent;
-  }
-
-  .retro-shadow {
-    box-shadow: 0 0 20px hsl(var(--primary) / 0.3);
-  }
+  .voice-recording { animation: pulse-soft 1.5s infinite; }
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slideUp {
-  from { 
-    transform: translateY(30px); 
-    opacity: 0; 
-  }
-  to { 
-    transform: translateY(0); 
-    opacity: 1; 
-  }
-}
-
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 12px;
-}
-
-::-webkit-scrollbar-track {
-  background: hsl(var(--muted));
-}
-
-::-webkit-scrollbar-thumb {
-  background: hsl(var(--primary));
-  border-radius: 6px;
-  box-shadow: 0 0 10px hsl(var(--primary) / 0.5);
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--accent));
-  box-shadow: 0 0 15px hsl(var(--accent) / 0.7);
-}
-
-/* Focus improvements */
-.focus-visible\:outline-primary:focus-visible {
-  outline: 2px solid hsl(var(--primary));
-  outline-offset: 2px;
-  box-shadow: 0 0 10px hsl(var(--primary) / 0.5);
-}
-
-/* Loading spinner */
-.spinner {
-  @apply inline-block w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin;
-  box-shadow: 0 0 10px hsl(var(--primary) / 0.5);
-}
-
-/* Voice search pulse animation */
-.voice-recording {
-  animation: pulse-glow 1.5s infinite;
-}
-
-@keyframes pulse-glow {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-    box-shadow: 0 0 10px hsl(var(--destructive) / 0.5);
-  }
-  50% {
-    opacity: 0.8;
-    transform: scale(1.05);
-    box-shadow: 0 0 20px hsl(var(--destructive) / 0.8);
-  }
-}
-
-/* Retro input styles */
-input, textarea, select {
-  background: hsl(var(--input)) !important;
-  border: 2px solid hsl(var(--border)) !important;
-  color: hsl(var(--foreground)) !important;
-  font-family: 'VT323', monospace !important;
-}
-
-input:focus, textarea:focus, select:focus {
-  box-shadow: 0 0 15px hsl(var(--primary) / 0.5) !important;
-  border-color: hsl(var(--primary)) !important;
-}
-
-/* Retro navigation */
-nav {
-  background: hsl(var(--card)) !important;
-  border-bottom: 2px solid hsl(var(--border)) !important;
-  box-shadow: 0 2px 20px hsl(var(--border) / 0.3) !important;
-}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes pulse-soft { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }

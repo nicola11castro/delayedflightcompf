@@ -194,3 +194,8 @@ Preferred communication style: Simple, everyday language.
 - Fixed: "Step 4 of 3" label, kit step 3 showing step 2's instructions, duplicate section ids, internal triage codes leaking into passenger-facing text.
 - Fixed: status tracker shows "you keep 100%" for self-serve kit claims; consent wording states the 15% applies only when we handle the claim.
 - Consent receipt JSON files (personal data) are no longer tracked by git.
+
+## 2026-12-04 — Visual and copy redesign
+- Windows 98 theme replaced by a warm, calm design system (Inter + Fraunces, rounded cards, pill buttons, dark mode). Tailwind colour tokens fixed (hsl wrapping).
+- Home rebuilt: human headline, free flight check, "three steps" section, facts band, calmer footer; mascot removed; section order start → estimate → track → questions.
+- All customer-facing copy rewritten in EN and FR to be plain, kind and honest. See docs/redesign-2026-12-04.

@@ -9,7 +9,7 @@ export default function Unsubscribed() {
   const ok = new URLSearchParams(window.location.search).get("ok") !== "0";
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <Card className="w-full max-w-md win98-panel">
+      <Card className="w-full max-w-md card-soft">
         <CardHeader className="text-center">
           <CardTitle className="flex items-center justify-center gap-2">
             <MailX className="h-6 w-6" />

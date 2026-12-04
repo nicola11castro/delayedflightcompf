@@ -16,7 +16,7 @@ export function ConsentCheckboxes({ form, type, showPreAgreedNotice }: ConsentCh
   const { t } = useLang();
   const [activeModal, setActiveModal] = useState<ConsentDocumentType | null>(null);
 
-  const docLink = (doc: ConsentDocumentType, label: string, size = "text-xs") => (
+  const docLink = (doc: ConsentDocumentType, label: string, size = "text-sm") => (
     <Button type="button" variant="link" className={`p-0 h-auto ${size} underline`} onClick={() => setActiveModal(doc)}>
       {label}
       <ExternalLink className="ml-1 h-3 w-3" />
@@ -36,7 +36,7 @@ export function ConsentCheckboxes({ form, type, showPreAgreedNotice }: ConsentCh
             <FormLabel className="text-sm">
               {t("consent.marketingPrefix")} {docLink("emailMarketing", t("consent.marketing"), "text-sm")} {t("consent.optional")}
             </FormLabel>
-            {help && <p className="text-xs text-muted-foreground">{help}</p>}
+            {help && <p className="text-sm text-muted-foreground">{help}</p>}
           </div>
         </FormItem>
       )}
@@ -46,13 +46,13 @@ export function ConsentCheckboxes({ form, type, showPreAgreedNotice }: ConsentCh
   return (
     <div className="space-y-4">
       {type === "claim" && showPreAgreedNotice && (
-        <div className="win98-inset p-3 bg-muted text-sm">
+        <div className="surface p-3 bg-muted text-sm">
           <p>{t("consent.preAgreed")}</p>
         </div>
       )}
 
-      <div className="win98-panel p-4">
-        <h3 className="font-bold text-sm mb-3">{type === "registration" ? t("consent.required") : t("consent.claimTitle")}</h3>
+      <div className="card-soft p-4">
+        <h3 className="font-semibold text-sm mb-3">{type === "registration" ? t("consent.required") : t("consent.claimTitle")}</h3>
 
         <FormField
           control={form.control}
@@ -75,7 +75,7 @@ export function ConsentCheckboxes({ form, type, showPreAgreedNotice }: ConsentCh
                     docLink("poa", t("consent.poa"))
                   )}
                 </div>
-                {type === "claim" && <p className="text-xs text-muted-foreground mt-1">{t("consent.poaRequired")}</p>}
+                {type === "claim" && <p className="text-sm text-muted-foreground mt-1">{t("consent.poaRequired")}</p>}
               </div>
             </FormItem>
           )}

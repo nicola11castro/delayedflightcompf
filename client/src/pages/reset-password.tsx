@@ -53,7 +53,7 @@ export default function ResetPassword() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <Card className="w-full max-w-md win98-panel">
+      <Card className="w-full max-w-md card-soft">
         <CardHeader className="text-center">
           <CardTitle className="flex items-center justify-center gap-2"><KeyRound className="h-6 w-6" />{t("auth.resetTitle")}</CardTitle>
           <p className="text-sm text-muted-foreground">{t("auth.resetLead")}</p>
@@ -61,8 +61,8 @@ export default function ResetPassword() {
         <CardContent>
           {!token ? (
             <div className="space-y-3 text-sm">
-              <p className="win98-inset p-3">{t("auth.resetInvalid")}</p>
-              <Link href="/forgot-password" className="underline text-xs">{t("auth.forgot")}</Link>
+              <p className="surface p-3">{t("auth.resetInvalid")}</p>
+              <Link href="/forgot-password" className="underline text-sm">{t("auth.forgot")}</Link>
             </div>
           ) : (
             <Form {...form}>
@@ -70,14 +70,14 @@ export default function ResetPassword() {
                 <FormField control={form.control} name="password" render={({ field, fieldState }) => (
                   <FormItem>
                     <FormLabel>{t("auth.newPassword")}</FormLabel>
-                    <FormControl><Input {...field} type="password" autoComplete="new-password" className="win98-input" /></FormControl>
+                    <FormControl><Input {...field} type="password" autoComplete="new-password" className="input-soft" /></FormControl>
                     <FormMessage>{msg(fieldState.error?.message)}</FormMessage>
                   </FormItem>
                 )} />
                 <FormField control={form.control} name="confirmPassword" render={({ field, fieldState }) => (
                   <FormItem>
                     <FormLabel>{t("auth.confirmPassword")}</FormLabel>
-                    <FormControl><Input {...field} type="password" autoComplete="new-password" className="win98-input" /></FormControl>
+                    <FormControl><Input {...field} type="password" autoComplete="new-password" className="input-soft" /></FormControl>
                     <FormMessage>{msg(fieldState.error?.message)}</FormMessage>
                   </FormItem>
                 )} />

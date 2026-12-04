@@ -49,7 +49,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <Card className="w-full max-w-md win98-panel">
+      <Card className="w-full max-w-md card-soft">
         <CardHeader className="text-center">
           <CardTitle className="flex items-center justify-center gap-2">
             <LogIn className="h-6 w-6" />
@@ -70,7 +70,7 @@ export default function Login() {
                       {t("auth.email")}
                     </FormLabel>
                     <FormControl>
-                      <Input {...field} type="email" autoComplete="email" className="win98-input" />
+                      <Input {...field} type="email" autoComplete="email" className="input-soft" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -87,7 +87,7 @@ export default function Login() {
                       {t("auth.password")}
                     </FormLabel>
                     <FormControl>
-                      <Input {...field} type="password" autoComplete="current-password" className="win98-input" />
+                      <Input {...field} type="password" autoComplete="current-password" className="input-soft" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -99,14 +99,14 @@ export default function Login() {
               </Button>
 
               <div className="text-center space-y-2">
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   <Link href="/forgot-password" className="underline hover:text-primary">{t("auth.forgot")}</Link>
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   {t("auth.newHere")}{" "}
                   <Link href="/register" className="underline hover:text-primary">{t("auth.createAccount")}</Link>
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   <Link href="/" className="underline hover:text-primary">{t("auth.backHome")}</Link>
                 </p>
               </div>

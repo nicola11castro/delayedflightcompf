@@ -85,33 +85,33 @@ export default function KitPage() {
     <div className="min-h-screen bg-background">
       <Navigation />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
-        <div className="win98-panel">
+        <div className="card-soft">
           <h1 className="text-xl font-bold flex items-center gap-2"><BookOpen className="h-5 w-5" />{t("kit.title")}</h1>
           <p className="text-sm text-muted-foreground">{t("kit.lead")}</p>
         </div>
 
         {isLoading ? <p className="text-sm">{t("common.loading")}</p> : error || !kit ? (
-          <div className="win98-panel text-sm"><p>{t("sign.invalid")}</p><Link href="/my-claims" className="underline">{t("sign.backToClaims")}</Link></div>
+          <div className="card-soft text-sm"><p>{t("sign.invalid")}</p><Link href="/my-claims" className="underline">{t("sign.backToClaims")}</Link></div>
         ) : (
           <>
-            <div className="win98-panel text-sm grid sm:grid-cols-2 gap-2">
+            <div className="card-soft text-sm grid sm:grid-cols-2 gap-2">
               <div><strong>{t("sign.claim")}:</strong> <span className="font-mono">{kit.claimId}</span></div>
               <div><strong>{t("sign.flight")}:</strong> {kit.flightNumber} · {kit.flightDate}</div>
               <div><strong>{t("sign.estimate")}:</strong> {kit.compensationAmount ? `$${Number(kit.compensationAmount).toFixed(0)} CAD` : "—"}</div>
               <div><strong>{t("kit.filingLimit")}:</strong> {kit.filingLimit}</div>
-              {kit.eligibility && <p className="sm:col-span-2 text-xs text-muted-foreground">{kit.eligibility.reason}</p>}
+              {kit.eligibility && <p className="sm:col-span-2 text-sm text-muted-foreground">{kit.eligibility.reason}</p>}
             </div>
 
             {!kit.unlocked ? (
-              <div className="win98-panel space-y-3 text-sm">
+              <div className="card-soft space-y-3 text-sm">
                 <p>{t("kit.locked")} <strong>{price}</strong></p>
-                <p className="text-xs text-muted-foreground">{t("choice.kitLead")}</p>
+                <p className="text-sm text-muted-foreground">{t("choice.kitLead")}</p>
                 <Button className="btn-accent" onClick={() => unlock.mutate()} disabled={unlock.isPending}>{unlock.isPending ? t("kit.unlocking") : t("kit.unlock")}</Button>
               </div>
             ) : (
               <>
                 {kit.serviceLevel !== "kit" && (
-                  <div className="win98-panel text-sm">
+                  <div className="card-soft text-sm">
                     <Button className="btn-accent" onClick={() => unlock.mutate()} disabled={unlock.isPending}>{unlock.isPending ? t("kit.unlocking") : t("choice.kitButton")}</Button>
                   </div>
                 )}
@@ -119,32 +119,32 @@ export default function KitPage() {
                   <Button className="btn-primary w-full"><Download className="h-4 w-4 mr-2" />{t("kit.download")}</Button>
                 </a>
 
-                <section className="win98-panel space-y-2 text-sm">
+                <section className="card-soft space-y-2 text-sm">
                   <h2 className="font-bold">{t("kit.step1")}</h2>
-                  <p className="text-xs">{t("kit.evidenceCount", { n: kit.documents })} · <Link href="/#claims" className="underline">{t("kit.addEvidence")}</Link></p>
+                  <p className="text-sm">{t("kit.evidenceCount", { n: kit.documents })} · <Link href="/#claims" className="underline">{t("kit.addEvidence")}</Link></p>
                 </section>
 
                 {kit.letter && (
-                  <section className="win98-panel space-y-2 text-sm">
+                  <section className="card-soft space-y-2 text-sm">
                     <h2 className="font-bold flex items-center gap-2"><Send className="h-4 w-4" />{t("kit.step2")}</h2>
-                    <p className="text-xs text-muted-foreground">{t("kit.letterHelp")}</p>
-                    <div className="win98-inset p-3 text-xs whitespace-pre-wrap font-mono max-h-72 overflow-auto"><strong>{kit.letter.subject}</strong>{"\n\n"}{kit.letter.body}</div>
+                    <p className="text-sm text-muted-foreground">{t("kit.letterHelp")}</p>
+                    <div className="surface p-3 text-sm whitespace-pre-wrap font-mono max-h-72 overflow-auto"><strong>{kit.letter.subject}</strong>{"\n\n"}{kit.letter.body}</div>
                     <div className="flex flex-wrap gap-2 items-end">
-                      <Button size="sm" variant="outline" className="win98-button text-xs" onClick={() => { navigator.clipboard.writeText(`${kit.letter!.subject}\n\n${kit.letter!.body}`); toast({ title: t("kit.copied") }); }}>
+                      <Button size="sm" variant="outline" className="btn-soft text-sm" onClick={() => { navigator.clipboard.writeText(`${kit.letter!.subject}\n\n${kit.letter!.body}`); toast({ title: t("kit.copied") }); }}>
                         <Copy className="h-3 w-3 mr-1" />{t("kit.copy")}
                       </Button>
                       {!kit.airlineContactedAt && (
                         <>
-                          <label className="text-xs">{t("kit.sentOn")}</label>
-                          <Input type="date" value={sentDate} onChange={(e) => setSentDate(e.target.value)} className="win98-input text-xs w-40" max={new Date().toISOString().slice(0, 10)} />
-                          <Button size="sm" className="btn-primary text-xs" onClick={() => progress.mutate({ step: "sent", date: sentDate })} disabled={progress.isPending}>{t("kit.markSent")}</Button>
+                          <label className="text-sm">{t("kit.sentOn")}</label>
+                          <Input type="date" value={sentDate} onChange={(e) => setSentDate(e.target.value)} className="input-soft text-sm w-40" max={new Date().toISOString().slice(0, 10)} />
+                          <Button size="sm" className="btn-primary text-sm" onClick={() => progress.mutate({ step: "sent", date: sentDate })} disabled={progress.isPending}>{t("kit.markSent")}</Button>
                         </>
                       )}
                     </div>
                   </section>
                 )}
 
-                <section className="win98-panel space-y-2 text-sm">
+                <section className="card-soft space-y-2 text-sm">
                   <h2 className="font-bold flex items-center gap-2"><Clock className="h-4 w-4" />{t("kit.step3")}</h2>
                   {kit.airlineContactedAt ? (
                     <>
@@ -153,41 +153,41 @@ export default function KitPage() {
                       </p>
                       {kit.status !== "paid" && !kit.airlineRefusedAt && (
                         <div className="flex flex-wrap gap-2">
-                          <Button size="sm" className="btn-primary text-xs" onClick={() => progress.mutate({ step: "paid" })} disabled={progress.isPending}><CheckCircle className="h-3 w-3 mr-1" />{t("kit.paid")}</Button>
-                          <Button size="sm" variant="outline" className="win98-button text-xs" onClick={() => progress.mutate({ step: "refused" })} disabled={progress.isPending}><AlertTriangle className="h-3 w-3 mr-1" />{t("kit.refused")}</Button>
+                          <Button size="sm" className="btn-primary text-sm" onClick={() => progress.mutate({ step: "paid" })} disabled={progress.isPending}><CheckCircle className="h-3 w-3 mr-1" />{t("kit.paid")}</Button>
+                          <Button size="sm" variant="outline" className="btn-soft text-sm" onClick={() => progress.mutate({ step: "refused" })} disabled={progress.isPending}><AlertTriangle className="h-3 w-3 mr-1" />{t("kit.refused")}</Button>
                         </div>
                       )}
                     </>
                   ) : (
-                    <p className="text-xs text-muted-foreground">{t("kit.waitHelp")}</p>
+                    <p className="text-sm text-muted-foreground">{t("kit.waitHelp")}</p>
                   )}
                 </section>
 
                 {(kit.airlineRefusedAt || (daysLeft !== null && daysLeft < 0)) && (
-                  <section className="win98-panel space-y-3 text-sm">
+                  <section className="card-soft space-y-3 text-sm">
                     <h2 className="font-bold">{t("kit.step4")}</h2>
-                    <div className="win98-inset p-3 space-y-1">
+                    <div className="surface p-3 space-y-1">
                       <strong>{t("kit.optionCta")}</strong>
-                      <p className="text-xs">{t("kit.optionCtaText")}</p>
-                      <a href="https://rppa-appr.ca" target="_blank" rel="noreferrer" className="underline text-xs inline-flex items-center gap-1">{t("kit.optionCtaLink")} <ExternalLink className="h-3 w-3" /></a>
+                      <p className="text-sm">{t("kit.optionCtaText")}</p>
+                      <a href="https://rppa-appr.ca" target="_blank" rel="noreferrer" className="underline text-sm inline-flex items-center gap-1">{t("kit.optionCtaLink")} <ExternalLink className="h-3 w-3" /></a>
                     </div>
-                    <div className="win98-inset p-3 space-y-2">
+                    <div className="surface p-3 space-y-2">
                       <strong className="flex items-center gap-2"><Scale className="h-4 w-4" />{t("kit.optionCourt")}</strong>
-                      <p className="text-xs">{t("kit.optionCourtText")}</p>
+                      <p className="text-sm">{t("kit.optionCourtText")}</p>
                       <a href={`/api/claims/${encodeURIComponent(claimId)}/small-claims.pdf${tq}`} target="_blank" rel="noreferrer">
-                        <Button size="sm" className="btn-accent text-xs"><Download className="h-3 w-3 mr-1" />{t("kit.optionCourtButton")}</Button>
+                        <Button size="sm" className="btn-accent text-sm"><Download className="h-3 w-3 mr-1" />{t("kit.optionCourtButton")}</Button>
                       </a>
                     </div>
                     {!kit.poaSigned && kit.poaSignUrl && (
-                      <div className="win98-inset p-3 space-y-2">
+                      <div className="surface p-3 space-y-2">
                         <strong className="flex items-center gap-2"><Handshake className="h-4 w-4" />{t("kit.optionManaged")}</strong>
-                        <p className="text-xs">{t("kit.optionManagedText")}</p>
-                        <a href={kit.poaSignUrl}><Button size="sm" className="btn-primary text-xs">{t("choice.managedButton")}</Button></a>
+                        <p className="text-sm">{t("kit.optionManagedText")}</p>
+                        <a href={kit.poaSignUrl}><Button size="sm" className="btn-primary text-sm">{t("choice.managedButton")}</Button></a>
                       </div>
                     )}
                   </section>
                 )}
-                <p className="text-xs text-muted-foreground">{t("kit.notLegal")}</p>
+                <p className="text-sm text-muted-foreground">{t("kit.notLegal")}</p>
               </>
             )}
           </>

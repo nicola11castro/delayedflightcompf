@@ -97,7 +97,7 @@ export function ConsentDemo() {
 
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-6">
-      <Card className="win98-panel">
+      <Card className="card-soft">
         <CardHeader>
           <CardTitle className="text-lg font-bold">
             Systematic Consent File Generation Demo
@@ -142,7 +142,7 @@ export function ConsentDemo() {
           {generatedFiles.length > 0 && (
             <div className="space-y-4">
               <h3 className="font-bold text-sm">Generated Consent Files:</h3>
-              <div className="win98-inset p-4 bg-green-50 dark:bg-green-900/20">
+              <div className="surface p-4 bg-green-50 dark:bg-green-900/20">
                 {generatedFiles.map((file, index) => (
                   <div key={index} className="flex items-center justify-between py-2 border-b last:border-b-0">
                     <div className="space-y-1">
@@ -167,7 +167,7 @@ export function ConsentDemo() {
           )}
 
           {/* File Naming Convention Explanation */}
-          <div className="win98-inset p-4 bg-blue-50 dark:bg-blue-900/20">
+          <div className="surface p-4 bg-blue-50 dark:bg-blue-900/20">
             <h4 className="font-bold text-sm mb-2">File Naming Convention:</h4>
             <div className="text-xs space-y-2">
               <div><strong>Format:</strong> ConsentType_FirstName_LastName_Email_ClaimID_Timestamp.json</div>
@@ -184,7 +184,7 @@ export function ConsentDemo() {
           </div>
 
           {/* File Content Structure */}
-          <div className="win98-inset p-4 bg-yellow-50 dark:bg-yellow-900/20">
+          <div className="surface p-4 bg-yellow-50 dark:bg-yellow-900/20">
             <h4 className="font-bold text-sm mb-2">File Content Structure:</h4>
             <pre className="text-xs bg-black text-green-400 p-3 rounded overflow-x-auto">
 {`{

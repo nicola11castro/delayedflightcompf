@@ -32,7 +32,7 @@ export function TriageStep({ value, onChange, issueType }: TriageStepProps) {
     <div className="space-y-5">
       <div>
         <h3 className="font-semibold text-lg">{t("triage.title")}</h3>
-        <p className="text-xs text-muted-foreground">{t("triage.lead")}</p>
+        <p className="text-sm text-muted-foreground">{t("triage.lead")}</p>
       </div>
 
       {radio("ticketType", ["paid", "points", "free_staff"])}
@@ -55,14 +55,14 @@ export function TriageStep({ value, onChange, issueType }: TriageStepProps) {
       {value.priorClaim === "denied" && (
         <div>
           <label className="text-sm font-bold block mb-1">{t("triage.priorDenialReason")}</label>
-          <Input value={value.priorDenialReason ?? ""} onChange={(e) => set("priorDenialReason", e.target.value)} className="win98-input" maxLength={500} />
+          <Input value={value.priorDenialReason ?? ""} onChange={(e) => set("priorDenialReason", e.target.value)} className="input-soft" maxLength={500} />
         </div>
       )}
       {radio("settlement", ["none", "voucher", "cash"])}
 
       <div>
         <label className="text-sm font-bold block mb-1">{t("triage.partySize")}</label>
-        <Input type="number" min={1} max={9} value={value.partySize} onChange={(e) => set("partySize", Math.max(1, Math.min(9, Number(e.target.value) || 1)))} className="win98-input w-24" />
+        <Input type="number" min={1} max={9} value={value.partySize} onChange={(e) => set("partySize", Math.max(1, Math.min(9, Number(e.target.value) || 1)))} className="input-soft w-24" />
       </div>
 
       <fieldset className="space-y-1">

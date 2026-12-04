@@ -42,17 +42,11 @@ export function ClaimStatus() {
   const commission = claim?.commissionAmount ? Number(claim.commissionAmount) : 0;
 
   return (
-    <section id="claim-status" className="py-12 bg-muted">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="win98-panel mb-6">
-          <h2 className="text-lg font-bold text-foreground mb-2">
-            <Search className="inline-block w-4 h-4 mr-2" />
-            {t("status.heading")}
-          </h2>
-          <p className="text-xs text-muted-foreground">{t("status.help")}</p>
-        </div>
-
-        <div className="win98-panel">
+    <section id="claim-status">
+      <div className="max-w-2xl mx-auto">
+        <div className="card-soft !p-6 sm:!p-8">
+          <h3 className="font-semibold text-lg mb-1 flex items-center gap-2"><Search className="h-4 w-4 text-muted-foreground" />{t("status.heading")}</h3>
+          <p className="text-sm text-muted-foreground mb-4">{t("status.help")}</p>
           <div className="space-y-4">
             <div className="flex gap-2">
               <Input
@@ -60,26 +54,26 @@ export function ClaimStatus() {
                 placeholder={t("status.placeholder")}
                 value={claimId}
                 onChange={(e) => setClaimId(e.target.value)}
-                className="win98-inset text-xs"
+                className="surface text-sm"
                 onKeyDown={(e) => e.key === "Enter" && handleSearch()}
               />
-              <Button onClick={handleSearch} disabled={!claimId.trim() || isLoading} className="btn-primary text-xs">
+              <Button onClick={handleSearch} disabled={!claimId.trim() || isLoading} className="btn-primary text-sm">
                 <Search className="w-3 h-3 mr-1" />
                 {isLoading ? t("status.searching") : t("status.search")}
               </Button>
             </div>
 
             {error && (
-              <div className="p-3 win98-inset bg-destructive/10">
-                <p className="text-xs text-destructive">{t("status.notFound")}</p>
+              <div className="p-3 surface bg-destructive/10">
+                <p className="text-sm text-destructive">{t("status.notFound")}</p>
               </div>
             )}
 
             {claim && (
               <div className="space-y-4">
-                <div className="win98-panel">
+                <div className="card-soft">
                   <h3 className="text-sm font-bold mb-3">{t("status.details")}</h3>
-                  <div className="space-y-2 text-xs">
+                  <div className="space-y-2 text-sm">
                     <div className="flex justify-between"><span>{t("status.claimId")}</span><span className="font-mono">{claim.claimId}</span></div>
                     <div className="flex justify-between"><span>{t("status.passenger")}</span><span>{claim.passengerName}</span></div>
                     <div className="flex justify-between items-center">
@@ -97,14 +91,14 @@ export function ClaimStatus() {
                       <>
                         <div className="flex justify-between"><span>{t("status.compensation")}</span><span className="font-bold">${compensation.toFixed(2)}</span></div>
                         {claim.serviceLevel === "kit" ? (
-                          <div className="flex justify-between p-2 win98-inset">
+                          <div className="flex justify-between p-2 surface">
                             <span className="font-bold">{t("status.kitKeep")}</span>
                             <span className="font-bold text-secondary">${compensation.toFixed(2)}</span>
                           </div>
                         ) : (
                           <>
                             <div className="flex justify-between"><span>{t("status.commission")}</span><span className="font-bold text-accent">${commission.toFixed(2)}</span></div>
-                            <div className="flex justify-between p-2 win98-inset">
+                            <div className="flex justify-between p-2 surface">
                               <span className="font-bold">{t("status.youReceive")}</span>
                               <span className="font-bold text-secondary">${(compensation - commission).toFixed(2)}</span>
                             </div>
@@ -115,9 +109,9 @@ export function ClaimStatus() {
                   </div>
                 </div>
 
-                <div className="win98-panel">
-                  <h4 className="text-xs font-bold mb-2">{t("status.nextSteps")}</h4>
-                  <p className="text-xs text-muted-foreground">{dt("status.msg", claim.status)}</p>
+                <div className="card-soft">
+                  <h4 className="text-sm font-medium mb-2">{t("status.nextSteps")}</h4>
+                  <p className="text-sm text-muted-foreground">{dt("status.msg", claim.status)}</p>
                 </div>
               </div>
             )}

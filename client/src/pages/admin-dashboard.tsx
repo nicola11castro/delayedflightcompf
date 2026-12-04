@@ -242,7 +242,7 @@ function AdminDashboardContent() {
   return (
     <div className="min-h-screen bg-background">
       {/* Windows 98 Style Title Bar */}
-      <div className="win98-title-bar flex justify-between items-center">
+      <div className="topbar flex justify-between items-center">
         <span>DelayedFlightComp - Admin Dashboard</span>
         <div className="flex gap-3 items-center text-xs">
           <span>{currentUser?.email} ({currentUser?.role})</span>
@@ -251,39 +251,39 @@ function AdminDashboardContent() {
         </div>
       </div>
 
-      <div className="p-4 win98-border min-h-[calc(100vh-32px)]">
+      <div className="p-4 border-soft min-h-[calc(100vh-32px)]">
         {/* Search Bar */}
-        <div className="mb-6 win98-border p-4">
+        <div className="mb-6 border-soft p-4">
           <div className="flex items-center gap-2">
             <Search className="w-4 h-4" />
             <Input
               placeholder="Search by Claim ID, Passenger Name, or Flight Number..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="win98-input blinking-cursor flex-1"
+              className="input-soft flex-1"
             />
           </div>
         </div>
 
         <Tabs defaultValue={window.location.hash === "#flights" ? "flights" : "claims"} className="space-y-4">
-          <TabsList className="grid w-full grid-cols-5 win98-border">
-            <TabsTrigger value="claims" className="win98-button">
+          <TabsList className="grid w-full grid-cols-5 border-soft">
+            <TabsTrigger value="claims" className="btn-soft">
               <FileText className="w-4 h-4 mr-2" />
               Claims
             </TabsTrigger>
-            <TabsTrigger value="flights" className="win98-button">
+            <TabsTrigger value="flights" className="btn-soft">
               <Plane className="w-4 h-4 mr-2" />
               By flight
             </TabsTrigger>
-            <TabsTrigger value="users" className="win98-button">
+            <TabsTrigger value="users" className="btn-soft">
               <Users className="w-4 h-4 mr-2" />
               Users
             </TabsTrigger>
-            <TabsTrigger value="payments" className="win98-button">
+            <TabsTrigger value="payments" className="btn-soft">
               <DollarSign className="w-4 h-4 mr-2" />
               Payments
             </TabsTrigger>
-            <TabsTrigger value="marketing" className="win98-button">
+            <TabsTrigger value="marketing" className="btn-soft">
               <MessageSquare className="w-4 h-4 mr-2" />
               Email Marketing
             </TabsTrigger>
@@ -291,10 +291,10 @@ function AdminDashboardContent() {
 
           {/* Claims Tab */}
           <TabsContent value="claims" className="space-y-4">
-            <div className="win98-dialog p-4">
+            <div className="card-soft p-4">
               <h2 className="text-lg font-bold mb-4">Claims Management</h2>
               <div className="overflow-x-auto">
-                <table className="w-full win98-table">
+                <table className="w-full table-clean">
                   <thead>
                     <tr>
                       <th 
@@ -359,7 +359,7 @@ function AdminDashboardContent() {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="win98-button"
+                                className="btn-soft"
                                 onClick={() => updateClaimMutation.mutate({
                                   claimId: claim.id,
                                   status: "approved"
@@ -371,7 +371,7 @@ function AdminDashboardContent() {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="win98-button"
+                                className="btn-soft"
                                 onClick={() => updateClaimMutation.mutate({
                                   claimId: claim.id,
                                   status: "rejected"
@@ -383,7 +383,7 @@ function AdminDashboardContent() {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="win98-button"
+                                className="btn-soft"
                                 title="Email claim letter to the airline"
                                 onClick={() => emailAirlineMutation.mutate(claim.id)}
                                 disabled={emailAirlineMutation.isPending}
@@ -408,7 +408,7 @@ function AdminDashboardContent() {
 
           {/* By flight */}
           <TabsContent value="flights" className="space-y-4">
-            <div className="win98-dialog p-4">
+            <div className="card-soft p-4">
               <h2 className="text-lg font-bold mb-1">Claims by flight</h2>
               <p className="text-xs text-muted-foreground mb-4">One investigation per disrupted flight, reused for every passenger on it. Open any claim to record the cause.</p>
               {flightsLoading ? (
@@ -418,7 +418,7 @@ function AdminDashboardContent() {
               ) : (
                 <div className="space-y-3">
                   {flights.map((flight) => (
-                    <div key={flight.flightKey} className="win98-border p-3 text-sm">
+                    <div key={flight.flightKey} className="border-soft p-3 text-sm">
                       <div className="flex flex-wrap justify-between gap-2">
                         <div>
                           <strong>{flight.flightNumber}</strong> · {flight.flightDate} · {flight.flightData?.airlineName ?? ""}{" "}
@@ -451,10 +451,10 @@ function AdminDashboardContent() {
 
           {/* Users Tab */}
           <TabsContent value="users" className="space-y-4">
-            <div className="win98-dialog p-4">
+            <div className="card-soft p-4">
               <h2 className="text-lg font-bold mb-4">Users Management</h2>
               <div className="overflow-x-auto">
-                <table className="w-full win98-table">
+                <table className="w-full table-clean">
                   <thead>
                     <tr>
                       <th>User ID</th>
@@ -492,7 +492,7 @@ function AdminDashboardContent() {
                           </td>
                           <td>
                             <select
-                              className="win98-input text-xs"
+                              className="input-soft text-xs"
                               value={user.role ?? "user"}
                               disabled={updateRoleMutation.isPending || user.id === currentUser?.id}
                               onChange={(e) => updateRoleMutation.mutate({ userId: user.id, role: e.target.value })}
@@ -513,10 +513,10 @@ function AdminDashboardContent() {
 
           {/* Payments Tab */}
           <TabsContent value="payments" className="space-y-4">
-            <div className="win98-dialog p-4">
+            <div className="card-soft p-4">
               <h2 className="text-lg font-bold mb-4">Payments Management</h2>
               <div className="overflow-x-auto">
-                <table className="w-full win98-table">
+                <table className="w-full table-clean">
                   <thead>
                     <tr>
                       <th>Claim ID</th>
@@ -555,7 +555,7 @@ function AdminDashboardContent() {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="win98-button"
+                                className="btn-soft"
                                 onClick={() => sendInvoiceMutation.mutate(payment.id)}
                                 disabled={sendInvoiceMutation.isPending || payment.status === "paid"}
                               >
@@ -564,7 +564,7 @@ function AdminDashboardContent() {
                               <Button
                                 size="sm"
                                 variant="default"
-                                className="win98-button"
+                                className="btn-soft"
                                 onClick={() => updateClaimMutation.mutate({ claimId: payment.id, status: "paid" })}
                                 disabled={updateClaimMutation.isPending || payment.status === "paid"}
                               >
@@ -583,7 +583,7 @@ function AdminDashboardContent() {
 
           {/* Email Marketing Tab */}
           <TabsContent value="marketing" className="space-y-4">
-            <div className="win98-dialog p-4">
+            <div className="card-soft p-4">
               <h2 className="text-lg font-bold mb-4">Email Marketing</h2>
               <div className="grid gap-4">
                 <div className="space-y-4">
@@ -593,13 +593,13 @@ function AdminDashboardContent() {
                       placeholder="e.g., New YUL delay? Claim with 15% fee!"
                       value={emailSubject}
                       onChange={(e) => setEmailSubject(e.target.value)}
-                      className="win98-input"
+                      className="input-soft"
                     />
                   </div>
                   <div>
                     <label className="block text-sm font-medium mb-2">Message</label>
                     <textarea
-                      className="w-full p-2 win98-input min-h-[100px]"
+                      className="w-full p-2 input-soft min-h-[100px]"
                       placeholder="Enter your marketing message here..."
                       value={emailMessage}
                       onChange={(e) => setEmailMessage(e.target.value)}
@@ -611,7 +611,7 @@ function AdminDashboardContent() {
                       message: emailMessage
                     })}
                     disabled={sendMarketingEmailMutation.isPending || !emailSubject || !emailMessage}
-                    className="win98-button"
+                    className="btn-soft"
                   >
                     <Mail className="w-4 h-4 mr-2" />
                     Send Campaign
@@ -620,7 +620,7 @@ function AdminDashboardContent() {
 
                 <div className="mt-8">
                   <h3 className="text-md font-bold mb-4">Sent Campaigns</h3>
-                  <table className="w-full win98-table">
+                  <table className="w-full table-clean">
                     <thead>
                       <tr>
                         <th>Campaign ID</th>
@@ -653,7 +653,7 @@ export default function AdminDashboard() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="win98-panel p-6 text-sm">Checking your session...</div>
+        <div className="card-soft p-6 text-sm">Checking your session...</div>
       </div>
     );
   }
@@ -661,7 +661,7 @@ export default function AdminDashboard() {
   if (!isAdmin) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <div className="win98-panel p-6 max-w-md space-y-3 text-sm">
+        <div className="card-soft p-6 max-w-md space-y-3 text-sm">
           <h1 className="font-bold">Admin access required</h1>
           {isAuthenticated ? (
             <p>

@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
-import { Button } from "@/components/ui/button";
 import { useLang } from "@/i18n";
 import { BookOpen, Handshake, Scale, CheckCircle } from "lucide-react";
 
@@ -26,24 +25,28 @@ export default function Pricing() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div className="win98-panel">
-          <h1 className="text-xl font-bold">{t("pricing.title")}</h1>
-          <p className="text-sm text-muted-foreground">{t("pricing.lead")}</p>
+      <div className="container-page section space-y-10">
+        <div className="max-w-2xl">
+          <p className="eyebrow mb-3">{t("nav.pricing")}</p>
+          <h1 className="font-display text-4xl sm:text-5xl font-semibold mb-4">{t("pricing.title")}</h1>
+          <p className="lead">{t("pricing.lead")}</p>
         </div>
-        <div className="grid md:grid-cols-3 gap-4">
-          {tiers.map((tier) => (
-            <div key={tier.title} className="win98-panel flex flex-col gap-3 text-sm">
-              <h2 className="font-bold flex items-center gap-2"><tier.icon className="h-4 w-4" />{tier.title}</h2>
-              <p className="text-xs text-muted-foreground">{tier.who}</p>
-              <div className="win98-inset p-2 text-lg font-bold text-center">{tier.price}</div>
-              <p className="text-xs">{tier.includes}</p>
-              <p className="text-xs flex items-start gap-1"><CheckCircle className="h-3 w-3 mt-0.5 text-green-600 flex-shrink-0" />{tier.note}</p>
-              <Link href={tier.cta.href} className="mt-auto"><Button className="btn-primary text-xs w-full">{tier.cta.label}</Button></Link>
+        <div className="grid md:grid-cols-3 gap-5">
+          {tiers.map((tier, i) => (
+            <div key={tier.title} className={`card-soft flex flex-col gap-4 ${i === 1 ? "border-primary/40 ring-1 ring-primary/20" : ""}`}>
+              <span className="grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary"><tier.icon className="h-5 w-5" /></span>
+              <div>
+                <h2 className="font-semibold text-xl">{tier.title}</h2>
+                <p className="text-sm text-muted-foreground">{tier.who}</p>
+              </div>
+              <div className="font-display text-2xl font-semibold">{tier.price}</div>
+              <p className="text-sm text-muted-foreground">{tier.includes}</p>
+              <p className="text-sm flex items-start gap-2"><CheckCircle className="h-4 w-4 mt-0.5 text-secondary flex-shrink-0" />{tier.note}</p>
+              <Link href={tier.cta.href} className={`mt-auto ${i === 1 ? "btn-primary" : "btn-outline"} w-full`}>{tier.cta.label}</Link>
             </div>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">{t("pricing.compare")}</p>
+        <p className="text-sm text-muted-foreground max-w-2xl">{t("pricing.compare")}</p>
       </div>
       <Footer />
     </div>

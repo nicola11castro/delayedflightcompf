@@ -236,7 +236,7 @@ export function ClippyAssistant() {
     return (
       <Button
         onClick={toggleClippy}
-        className="fixed bottom-4 right-4 z-50 win98-button text-xs"
+        className="fixed bottom-4 right-4 z-50 btn-soft text-xs"
         title={t("clippy.show")}
       >
         <HelpCircle className="w-4 h-4" />
@@ -254,7 +254,7 @@ export function ClippyAssistant() {
       >
         <div 
           onClick={toggleClippy}
-          className="w-16 h-16 win98-panel cursor-pointer hover:brightness-110 transition-all duration-200 flex items-center justify-center clippy-character"
+          className="w-16 h-16 card-soft cursor-pointer hover:brightness-110 transition-all duration-200 flex items-center justify-center clippy-character"
           title={t("clippy.clickHelp")}
         >
           {/* Orange Construction Cone Character */}
@@ -296,7 +296,7 @@ export function ClippyAssistant() {
           ? 'opacity-100 transform translate-y-0 scale-100' 
           : 'opacity-0 transform translate-y-2 scale-95 pointer-events-none'
       }`}>
-        <div className="win98-panel max-w-xs relative clippy-bubble">
+        <div className="card-soft max-w-xs relative clippy-bubble">
           {/* Speech bubble tail */}
           <div className="absolute bottom-0 right-8 w-0 h-0 border-l-4 border-l-transparent border-r-4 border-r-transparent border-t-4 border-t-gray-400 transform translate-y-full"></div>
           

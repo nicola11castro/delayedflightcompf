@@ -28,7 +28,7 @@ export default function ForgotPassword() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <Card className="w-full max-w-md win98-panel">
+      <Card className="w-full max-w-md card-soft">
         <CardHeader className="text-center">
           <CardTitle className="flex items-center justify-center gap-2"><KeyRound className="h-6 w-6" />{t("auth.forgotTitle")}</CardTitle>
           <p className="text-sm text-muted-foreground">{t("auth.forgotLead")}</p>
@@ -36,8 +36,8 @@ export default function ForgotPassword() {
         <CardContent>
           {sent ? (
             <div className="space-y-4 text-sm">
-              <p className="win98-inset p-3">{t("auth.forgotSent")}</p>
-              <Link href="/login" className="underline text-xs">{t("auth.signInHere")}</Link>
+              <p className="surface p-3">{t("auth.forgotSent")}</p>
+              <Link href="/login" className="underline text-sm">{t("auth.signInHere")}</Link>
             </div>
           ) : (
             <Form {...form}>
@@ -45,14 +45,14 @@ export default function ForgotPassword() {
                 <FormField control={form.control} name="email" render={({ field }) => (
                   <FormItem>
                     <FormLabel className="flex items-center gap-1"><Mail className="h-3 w-3" />{t("auth.email")}</FormLabel>
-                    <FormControl><Input {...field} type="email" autoComplete="email" className="win98-input" /></FormControl>
+                    <FormControl><Input {...field} type="email" autoComplete="email" className="input-soft" /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )} />
                 <Button type="submit" className="w-full btn-primary" disabled={mutation.isPending}>
                   {mutation.isPending ? t("auth.sending") : t("auth.sendLink")}
                 </Button>
-                <p className="text-xs text-center text-muted-foreground"><Link href="/login" className="underline">{t("auth.backHome")}</Link></p>
+                <p className="text-sm text-center text-muted-foreground"><Link href="/login" className="underline">{t("auth.backHome")}</Link></p>
               </form>
             </Form>
           )}

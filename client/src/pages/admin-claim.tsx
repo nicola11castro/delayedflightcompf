@@ -74,14 +74,14 @@ export default function AdminClaim() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="win98-title-bar flex justify-between items-center">
+      <div className="topbar flex justify-between items-center">
         <span>DelayedFlightComp - Claim {claim.claimId}</span>
         <Link href="/admin" className="underline text-xs"><ArrowLeft className="inline h-3 w-3" /> Dashboard</Link>
       </div>
 
       <div className="p-4 space-y-4 max-w-6xl mx-auto">
         {/* Header */}
-        <div className="win98-panel flex flex-wrap justify-between gap-4">
+        <div className="card-soft flex flex-wrap justify-between gap-4">
           <div className="text-sm space-y-1">
             <div className="flex items-center gap-2">
               <span className="font-mono font-bold">{claim.claimId}</span>
@@ -104,7 +104,7 @@ export default function AdminClaim() {
         <div className="grid lg:grid-cols-3 gap-4">
           {/* Lifecycle + actions */}
           <div className="space-y-4">
-            <div className="win98-panel text-sm space-y-2">
+            <div className="card-soft text-sm space-y-2">
               <h3 className="font-bold">Lifecycle</h3>
               <div>Sent to airline: {date(claim.airlineContactedAt)}</div>
               <div>
@@ -118,24 +118,24 @@ export default function AdminClaim() {
               <div>Small claims filed: {date(claim.smallClaimsFiledAt)}</div>
               <div>Service level: <Badge variant="secondary">{claim.serviceLevel ?? "managed"}</Badge>{claim.kitPaidAt ? ` · kit paid ${date(claim.kitPaidAt)}` : ""}</div>
               <div className="flex flex-col gap-2 pt-2">
-                <Button size="sm" className="win98-button text-xs justify-start" onClick={() => emailAirline.mutate()} disabled={emailAirline.isPending || closed}>
+                <Button size="sm" className="btn-soft text-xs justify-start" onClick={() => emailAirline.mutate()} disabled={emailAirline.isPending || closed}>
                   <Mail className="h-3 w-3 mr-2" />{claim.airlineContactedAt ? "Re-send claim letter to airline" : "Send claim letter to airline"}
                 </Button>
                 {!claim.airlineRefusedAt && !closed && (
                   <div className="flex gap-2">
-                    <Input value={refusalReason} onChange={(e) => setRefusalReason(e.target.value)} placeholder="Airline's stated reason (optional)" className="win98-input text-xs" />
-                    <Button size="sm" variant="outline" className="win98-button text-xs" onClick={() => refused.mutate()} disabled={refused.isPending}>Airline refused</Button>
+                    <Input value={refusalReason} onChange={(e) => setRefusalReason(e.target.value)} placeholder="Airline's stated reason (optional)" className="input-soft text-xs" />
+                    <Button size="sm" variant="outline" className="btn-soft text-xs" onClick={() => refused.mutate()} disabled={refused.isPending}>Airline refused</Button>
                   </div>
                 )}
                 {!closed && (claim.airlineRefusedAt || claim.lifecycle.canEscalate) && (
-                  <div className="flex flex-col gap-2 win98-inset p-2">
+                  <div className="flex flex-col gap-2 surface p-2">
                     <div className="flex gap-2 items-center">
-                      <select className="win98-input text-xs" value={escalationPath} onChange={(e) => setEscalationPath(e.target.value as "cta" | "small_claims")}>
+                      <select className="input-soft text-xs" value={escalationPath} onChange={(e) => setEscalationPath(e.target.value as "cta" | "small_claims")}>
                         <option value="small_claims">Québec small claims (months)</option>
                         <option value="cta">CTA complaint (years)</option>
                       </select>
-                      <Input value={ctaRef} onChange={(e) => setCtaRef(e.target.value)} placeholder="Reference (optional)" className="win98-input text-xs" />
-                      <Button size="sm" variant="destructive" className="win98-button text-xs" onClick={() => escalate.mutate()} disabled={escalate.isPending || (escalationPath === "cta" ? !!claim.ctaFiledAt : !!claim.smallClaimsFiledAt)}>Record filing</Button>
+                      <Input value={ctaRef} onChange={(e) => setCtaRef(e.target.value)} placeholder="Reference (optional)" className="input-soft text-xs" />
+                      <Button size="sm" variant="destructive" className="btn-soft text-xs" onClick={() => escalate.mutate()} disabled={escalate.isPending || (escalationPath === "cta" ? !!claim.ctaFiledAt : !!claim.smallClaimsFiledAt)}>Record filing</Button>
                     </div>
                     <a href={`/api/claims/${encodeURIComponent(claim.claimId)}/small-claims.pdf`} target="_blank" rel="noreferrer" className="underline text-xs">Generate small-claims file (PDF)</a>
                   </div>
@@ -144,7 +144,7 @@ export default function AdminClaim() {
             </div>
 
             {claim.triage && (
-              <div className="win98-panel text-sm space-y-1">
+              <div className="card-soft text-sm space-y-1">
                 <h3 className="font-bold">Intake triage: <Badge variant={claim.triage.result.tier === "strong" ? "default" : claim.triage.result.tier === "ineligible" ? "destructive" : "secondary"}>{claim.triage.result.tier} {claim.triage.result.score}/100</Badge></h3>
                 <div className="text-xs">Recommended: {claim.triage.result.recommendedPath} · {claim.triage.result.partySize} passenger(s) · ${claim.triage.result.perPassenger} each{claim.triage.result.refundRule ? " · refund rule" : ""}</div>
                 <ul className="text-xs list-disc list-inside">{[...claim.triage.result.gates, ...claim.triage.result.reasons].map((c) => <li key={c}>{c}</li>)}</ul>
@@ -154,27 +154,27 @@ export default function AdminClaim() {
               </div>
             )}
 
-            <div className="win98-panel text-sm space-y-2">
+            <div className="card-soft text-sm space-y-2">
               <h3 className="font-bold">Flight investigation ({claim.flightKey})</h3>
               <p className="text-xs text-muted-foreground">Shared with every passenger on this flight. <Link href="/admin#flights" className="underline">All flights</Link></p>
               {(() => { const current = fc ?? { cause: claim.flightCase?.cause ?? "", causeStatus: claim.flightCase?.causeStatus ?? "unknown", notes: claim.flightCase?.notes ?? "" }; return (
                 <>
-                  <select className="win98-input text-xs w-full" value={current.causeStatus} onChange={(e) => setFc({ ...current, causeStatus: e.target.value })}>
+                  <select className="input-soft text-xs w-full" value={current.causeStatus} onChange={(e) => setFc({ ...current, causeStatus: e.target.value })}>
                     <option value="unknown">Cause unknown</option>
                     <option value="admissible">Within airline control (compensable)</option>
                     <option value="contested">Airline claims exemption, we contest</option>
                     <option value="inadmissible">Genuinely outside control</option>
                   </select>
-                  <Input value={current.cause} onChange={(e) => setFc({ ...current, cause: e.target.value })} placeholder="What actually happened (one line)" className="win98-input text-xs" />
-                  <textarea className="win98-input text-xs w-full min-h-[60px]" value={current.notes} onChange={(e) => setFc({ ...current, notes: e.target.value })} placeholder="Evidence, sources, airline statements, CTA decisions to cite" />
-                  <Button size="sm" className="win98-button text-xs" onClick={() => { setFc(current); saveFlightCase.mutate(); }} disabled={saveFlightCase.isPending}>Save for all passengers on this flight</Button>
+                  <Input value={current.cause} onChange={(e) => setFc({ ...current, cause: e.target.value })} placeholder="What actually happened (one line)" className="input-soft text-xs" />
+                  <textarea className="input-soft text-xs w-full min-h-[60px]" value={current.notes} onChange={(e) => setFc({ ...current, notes: e.target.value })} placeholder="Evidence, sources, airline statements, CTA decisions to cite" />
+                  <Button size="sm" className="btn-soft text-xs" onClick={() => { setFc(current); saveFlightCase.mutate(); }} disabled={saveFlightCase.isPending}>Save for all passengers on this flight</Button>
                   {claim.flightCase?.updatedBy && <p className="text-xs text-muted-foreground">Last updated by {claim.flightCase.updatedBy} {date(claim.flightCase.updatedAt)}</p>}
                 </>
               ); })()}
             </div>
 
             {claim.flightData && (
-              <div className="win98-panel text-sm space-y-1">
+              <div className="card-soft text-sm space-y-1">
                 <h3 className="font-bold">Flight data ({claim.flightData.provider})</h3>
                 <div>{claim.flightData.airlineName} {claim.flightData.departureIata} → {claim.flightData.arrivalIata} · {claim.flightData.status}</div>
                 <div>Scheduled arrival: {date(claim.flightData.scheduledArrival)}</div>
@@ -187,19 +187,19 @@ export default function AdminClaim() {
               </div>
             )}
 
-            <div className="win98-panel text-sm space-y-2">
+            <div className="card-soft text-sm space-y-2">
               <h3 className="font-bold">Change status</h3>
-              <select className="win98-input text-xs w-full" value={status} onChange={(e) => setStatus(e.target.value)}>
+              <select className="input-soft text-xs w-full" value={status} onChange={(e) => setStatus(e.target.value)}>
                 <option value="">Select new status...</option>
                 {CLAIM_STATUSES.filter((s) => s !== claim.status).map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
-              <Input value={statusNote} onChange={(e) => setStatusNote(e.target.value)} placeholder="Message to the passenger (optional)" className="win98-input text-xs" />
-              <Button size="sm" className="win98-button text-xs" onClick={() => changeStatus.mutate()} disabled={!status || changeStatus.isPending}>
+              <Input value={statusNote} onChange={(e) => setStatusNote(e.target.value)} placeholder="Message to the passenger (optional)" className="input-soft text-xs" />
+              <Button size="sm" className="btn-soft text-xs" onClick={() => changeStatus.mutate()} disabled={!status || changeStatus.isPending}>
                 <Send className="h-3 w-3 mr-2" />Update and email passenger
               </Button>
             </div>
 
-            <div className="win98-panel text-sm space-y-2">
+            <div className="card-soft text-sm space-y-2">
               <h3 className="font-bold">Documents</h3>
               {(claim.documentsUrls ?? []).length === 0 && !claim.poaSigned && <p className="text-xs text-muted-foreground">None uploaded</p>}
               {(claim.documentsUrls ?? []).map((url, i) => (
@@ -209,14 +209,14 @@ export default function AdminClaim() {
                 <div className="flex items-center gap-2"><PenTool className="h-3 w-3" />POA: {claim.poaSigned ? `signed ${date(claim.poaSignedAt)}` : "not signed"}</div>
                 {claim.poaSigned && claim.poaDocumentUrl && <a href={claim.poaDocumentUrl} target="_blank" rel="noreferrer" className="underline text-xs">Open signed POA</a>}
                 {!claim.poaSigned && claim.poaSignUrl && (
-                  <div className="text-xs mt-1">Signing link: <input readOnly value={claim.poaSignUrl} className="win98-input text-xs w-full" onFocus={(e) => e.currentTarget.select()} /></div>
+                  <div className="text-xs mt-1">Signing link: <input readOnly value={claim.poaSignUrl} className="input-soft text-xs w-full" onFocus={(e) => e.currentTarget.select()} /></div>
                 )}
               </div>
               <div className="pt-2">
                 <div className="flex items-center gap-2"><CreditCard className="h-3 w-3" />Commission: {claim.paymentStatus ?? "none"}{claim.paidAt ? ` (${date(claim.paidAt)})` : ""}</div>
                 {claim.paymentLinkUrl && <a href={claim.paymentLinkUrl} target="_blank" rel="noreferrer" className="underline text-xs break-all">{claim.paymentLinkUrl}</a>}
                 {claim.paymentStatus !== "paid" && claim.commissionAmount && (
-                  <Button size="sm" className="win98-button text-xs mt-1" onClick={() => invoice.mutate()} disabled={invoice.isPending}>
+                  <Button size="sm" className="btn-soft text-xs mt-1" onClick={() => invoice.mutate()} disabled={invoice.isPending}>
                     {claim.paymentLinkUrl ? "Re-send invoice" : "Send commission invoice"}
                   </Button>
                 )}
@@ -226,18 +226,18 @@ export default function AdminClaim() {
 
           {/* Timeline */}
           <div className="lg:col-span-2 space-y-4">
-            <div className="win98-panel text-sm space-y-2">
+            <div className="card-soft text-sm space-y-2">
               <h3 className="font-bold flex items-center gap-2"><StickyNote className="h-4 w-4" />Add a note</h3>
-              <textarea className="win98-input text-xs w-full min-h-[70px]" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Internal note (not sent to the passenger)" />
-              <Button size="sm" className="win98-button text-xs" onClick={() => addNote.mutate()} disabled={!note.trim() || addNote.isPending}>Save note</Button>
+              <textarea className="input-soft text-xs w-full min-h-[70px]" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Internal note (not sent to the passenger)" />
+              <Button size="sm" className="btn-soft text-xs" onClick={() => addNote.mutate()} disabled={!note.trim() || addNote.isPending}>Save note</Button>
             </div>
 
-            <div className="win98-panel text-sm">
+            <div className="card-soft text-sm">
               <h3 className="font-bold mb-2">Timeline</h3>
               <ul className="space-y-2">
                 {claim.events.length === 0 && <li className="text-xs text-muted-foreground">No events yet</li>}
                 {claim.events.map((event) => (
-                  <li key={event.id} className="win98-inset p-2">
+                  <li key={event.id} className="surface p-2">
                     <div className="flex justify-between gap-2 text-xs text-muted-foreground">
                       <span>{EVENT_ICON[event.type] ?? "•"} {event.type}{event.actorEmail ? ` · ${event.actorEmail}` : ""}</span>
                       <span>{date(event.createdAt)}</span>

@@ -75,7 +75,7 @@ export default function Register() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <Card className="w-full max-w-2xl win98-panel">
+      <Card className="w-full max-w-2xl card-soft">
         <CardHeader className="text-center">
           <CardTitle className="flex items-center justify-center gap-2">
             <UserPlus className="h-6 w-6" />
@@ -87,8 +87,8 @@ export default function Register() {
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               {/* Personal Information */}
-              <div className="win98-panel p-4">
-                <h3 className="font-bold text-sm mb-3">{t("auth.personal")}</h3>
+              <div className="card-soft p-4">
+                <h3 className="font-semibold text-sm mb-3">{t("auth.personal")}</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
@@ -100,7 +100,7 @@ export default function Register() {
                           {t("auth.firstName")}
                         </FormLabel>
                         <FormControl>
-                          <Input {...field} autoComplete="given-name" className="win98-input" />
+                          <Input {...field} autoComplete="given-name" className="input-soft" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -117,7 +117,7 @@ export default function Register() {
                           {t("auth.lastName")}
                         </FormLabel>
                         <FormControl>
-                          <Input {...field} autoComplete="family-name" className="win98-input" />
+                          <Input {...field} autoComplete="family-name" className="input-soft" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -135,7 +135,7 @@ export default function Register() {
                         {t("auth.emailRequired")}
                       </FormLabel>
                       <FormControl>
-                        <Input {...field} type="email" autoComplete="email" className="win98-input" />
+                        <Input {...field} type="email" autoComplete="email" className="input-soft" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -153,7 +153,7 @@ export default function Register() {
                           {t("auth.passwordRequired")}
                         </FormLabel>
                         <FormControl>
-                          <Input {...field} type="password" autoComplete="new-password" className="win98-input" />
+                          <Input {...field} type="password" autoComplete="new-password" className="input-soft" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -170,7 +170,7 @@ export default function Register() {
                           {t("auth.confirmPassword")}
                         </FormLabel>
                         <FormControl>
-                          <Input {...field} type="password" autoComplete="new-password" className="win98-input" />
+                          <Input {...field} type="password" autoComplete="new-password" className="input-soft" />
                         </FormControl>
                         <FormMessage>
                           {fieldState.error?.message?.startsWith("auth.") ? t(fieldState.error.message as "auth.passwordsMismatch") : fieldState.error?.message}
@@ -179,7 +179,7 @@ export default function Register() {
                     )}
                   />
                 </div>
-                <p className="text-xs text-muted-foreground mt-2">{t("auth.minChars")}</p>
+                <p className="text-sm text-muted-foreground mt-2">{t("auth.minChars")}</p>
               </div>
 
               {/* Consent Checkboxes */}
@@ -205,11 +205,11 @@ export default function Register() {
               </Button>
 
               <div className="text-center space-y-2">
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   {t("auth.haveAccount")}{" "}
                   <Link href="/login" className="underline hover:text-primary">{t("auth.signInHere")}</Link>
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   {t("auth.explore")}{" "}
                   <Link href="/" className="underline hover:text-primary">{t("auth.goHome")}</Link>
                 </p>

@@ -31,7 +31,7 @@ export default function AdminSetup() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <Card className="max-w-md w-full win98-panel">
+      <Card className="max-w-md w-full card-soft">
         <CardHeader className="text-center">
           <CardTitle className="flex items-center gap-2 justify-center">
             <Shield className="h-6 w-6 text-primary" />
@@ -46,7 +46,7 @@ export default function AdminSetup() {
             <p className="text-sm text-center">Checking your session...</p>
           ) : !isAuthenticated ? (
             <>
-              <div className="text-xs bg-muted/50 p-3 rounded border win98-inset">
+              <div className="text-xs bg-muted/50 p-3 rounded border surface">
                 Admin access is tied to the email addresses listed in <code>ADMIN_EMAILS</code> on the server.
                 Register or sign in with one of those emails and you will become a senior admin automatically.
               </div>
@@ -67,7 +67,7 @@ export default function AdminSetup() {
             </>
           ) : isAdmin ? (
             <>
-              <div className="text-xs bg-muted/50 p-3 rounded border win98-inset">
+              <div className="text-xs bg-muted/50 p-3 rounded border surface">
                 <strong>{user?.email}</strong> already has <strong>{user?.role}</strong> access.
               </div>
               <Link href="/admin">
@@ -79,7 +79,7 @@ export default function AdminSetup() {
             </>
           ) : (
             <>
-              <div className="text-xs bg-muted/50 p-3 rounded border win98-inset">
+              <div className="text-xs bg-muted/50 p-3 rounded border surface">
                 Signed in as <strong>{user?.email}</strong>. If this email is listed in <code>ADMIN_EMAILS</code>,
                 the button below grants senior admin access.
               </div>
