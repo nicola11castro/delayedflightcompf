@@ -2,7 +2,7 @@
 Version: 1.0
 Category: registration
 Mandatory: true
-Generated: 2025-06-26T17:56:10.842Z
+Generated: 2026-12-04T19:25:46.550Z
 
 ---
 
@@ -16,7 +16,7 @@ You may request deletion of personal information (name, email), but claim-relate
 APPR regulations require airlines and service providers to maintain claim records for audit purposes.
 
 ## 4. Your Rights
-Contact support@yulclaims.com to request personal data deletion or access your retained information.
+Contact support@delayedflightcomp.com to request personal data deletion or access your retained information.
 
 ## 5. Legal Compliance
 This policy ensures compliance with Canadian federal regulations and Quebec provincial law.

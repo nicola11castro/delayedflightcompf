@@ -96,11 +96,20 @@ export function ClaimStatus() {
                     {compensation > 0 && (
                       <>
                         <div className="flex justify-between"><span>{t("status.compensation")}</span><span className="font-bold">${compensation.toFixed(2)}</span></div>
-                        <div className="flex justify-between"><span>{t("status.commission")}</span><span className="font-bold text-accent">${commission.toFixed(2)}</span></div>
-                        <div className="flex justify-between p-2 win98-inset">
-                          <span className="font-bold">{t("status.youReceive")}</span>
-                          <span className="font-bold text-secondary">${(compensation - commission).toFixed(2)}</span>
-                        </div>
+                        {claim.serviceLevel === "kit" ? (
+                          <div className="flex justify-between p-2 win98-inset">
+                            <span className="font-bold">{t("status.kitKeep")}</span>
+                            <span className="font-bold text-secondary">${compensation.toFixed(2)}</span>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="flex justify-between"><span>{t("status.commission")}</span><span className="font-bold text-accent">${commission.toFixed(2)}</span></div>
+                            <div className="flex justify-between p-2 win98-inset">
+                              <span className="font-bold">{t("status.youReceive")}</span>
+                              <span className="font-bold text-secondary">${(compensation - commission).toFixed(2)}</span>
+                            </div>
+                          </>
+                        )}
                       </>
                     )}
                   </div>

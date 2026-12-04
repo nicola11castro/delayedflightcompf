@@ -187,3 +187,10 @@ Changelog:
 ```
 Preferred communication style: Simple, everyday language.
 ```
+## 2026-12-04 — Full-experience audit (passenger + team, EN/FR)
+- Browser journey (Playwright) now passes end to end: check flight → calculator → 4-step claim → result → kit → POA signature → tracking → account → kit countdown → admin claim actions.
+- Fixed: claim form silently refused to submit (client schema required a field that only exists on the POA step); validation errors now show a toast and jump to the step.
+- Fixed: kit link from the result panel and emails now carries the signed claim token, so passengers without an account can open it.
+- Fixed: "Step 4 of 3" label, kit step 3 showing step 2's instructions, duplicate section ids, internal triage codes leaking into passenger-facing text.
+- Fixed: status tracker shows "you keep 100%" for self-serve kit claims; consent wording states the 15% applies only when we handle the claim.
+- Consent receipt JSON files (personal data) are no longer tracked by git.

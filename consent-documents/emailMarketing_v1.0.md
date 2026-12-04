@@ -2,7 +2,7 @@
 Version: 1.0
 Category: marketing
 Mandatory: false
-Generated: 2025-06-26T17:56:10.843Z
+Generated: 2026-12-04T19:25:46.551Z
 
 ---
 
@@ -13,7 +13,7 @@ We may send you updates about flight compensation rights, new services, and rele
 Marketing emails will be sent no more than once per week, with seasonal updates as appropriate.
 
 ## 3. Opt-Out
-You may unsubscribe at any time using the link in our emails or by contacting support@yulclaims.com.
+You may unsubscribe at any time using the link in our emails or by contacting support@delayedflightcomp.com.
 
 ## 4. Content
 Communications will focus on passenger rights education and service updates relevant to flight compensation.

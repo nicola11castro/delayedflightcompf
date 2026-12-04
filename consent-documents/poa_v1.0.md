@@ -2,12 +2,12 @@
 Version: 1.0
 Category: claim
 Mandatory: true
-Generated: 2025-06-26T17:56:10.842Z
+Generated: 2026-12-04T19:25:46.551Z
 
 ---
 
 ## 1. Authorization Scope
-You authorize YUL Flight Delay Compensation to act on your behalf for APPR compensation claims related to your specified flight delay.
+You authorize DelayedFlightComp to act on your behalf for APPR compensation claims related to your specified flight delay.
 
 ## 2. Authorized Actions
 We may submit claims, negotiate with airlines, communicate with regulators, and collect compensation on your behalf.
@@ -16,7 +16,7 @@ We may submit claims, negotiate with airlines, communicate with regulators, and 
 We will deduct our 15% commission from any compensation received and remit the balance (85%) to you.
 
 ## 4. Revocation
-You may revoke this authorization with 7 days written notice to support@yulclaims.com.
+You may revoke this authorization with 7 days written notice to support@delayedflightcomp.com.
 
 ## 5. Legal Compliance
 This agreement complies with Quebec's Civil Code and Consumer Protection Act requirements.

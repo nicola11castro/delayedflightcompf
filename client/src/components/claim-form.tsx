@@ -25,7 +25,7 @@ import { TRIAGE_DEFAULTS, type TriageAnswers, type TriageResult } from "@shared/
 import type { TranslationKey } from "@/i18n/en";
 import { z } from "zod";
 
-const claimFormSchema = insertClaimSchema.extend({
+const claimFormSchema = insertClaimSchema.omit({ poaConsent: true }).extend({
   allClaimConsentsAccepted: z.boolean().refine((val) => val === true, { message: "claim.consentRequired" }),
   commissionAgreement: z.boolean().refine((val) => val === true, { message: "claim.commissionRequired" }),
 });
@@ -38,6 +38,7 @@ interface SubmittedClaim {
   estimate?: { needsReview?: boolean };
   poaSignUrl?: string | null;
   triageResult?: TriageResult;
+  kitUrl?: string | null;
 }
 
 const TOTAL_STEPS = 4;
@@ -196,6 +197,15 @@ export function ClaimForm() {
     submitClaimMutation.mutate(data);
   };
 
+  // Validation failed on submit: tell the passenger what is missing and jump to the step that holds it.
+  const onInvalid = (errors: Record<string, { message?: string } | undefined>) => {
+    const [field, error] = Object.entries(errors)[0] ?? [];
+    const inStep1 = ["flightNumber", "flightDate", "departureAirport", "arrivalAirport", "passengerName", "email", "issueType", "delayDuration", "delayReason"].includes(field ?? "");
+    if (inStep1) setCurrentStep(1);
+    const raw = error?.message ?? "";
+    toast({ title: t("claim.failToast"), description: message(raw) || field || "", variant: "destructive" });
+  };
+
   const step1Fields: (keyof ClaimFormData)[] = [
     "flightNumber", "flightDate", "departureAirport", "arrivalAirport",
     "passengerName", "email", "issueType", "delayDuration", "delayReason",
@@ -220,7 +230,7 @@ export function ClaimForm() {
   const message = (msg?: string) => (msg && msg.includes(".") && !msg.includes(" ") ? dt("", msg, msg) : msg);
 
   return (
-    <section id="claims" className="py-8 bg-background">
+    <section className="py-8 bg-background">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="win98-panel mb-6">
           <h2 className="text-lg font-bold text-foreground mb-2">{t("claim.title")}</h2>
@@ -261,7 +271,7 @@ export function ClaimForm() {
                   <div className={`win98-inset p-3 space-y-2 ${submittedClaim.triageResult?.recommendedPath === "kit" ? "ring-2 ring-accent" : ""}`}>
                     <strong className="text-sm">{t("choice.kitTitle")}</strong>
                     <p className="text-xs">{t("choice.kitLead")}</p>
-                    <Link href={`/kit/${encodeURIComponent(submittedClaim.claimId)}`}><Button type="button" size="sm" className="btn-accent text-xs">{t("choice.kitButton")}</Button></Link>
+                    <a href={submittedClaim.kitUrl ?? `/kit/${encodeURIComponent(submittedClaim.claimId)}`}><Button type="button" size="sm" className="btn-accent text-xs">{t("choice.kitButton")}</Button></a>
                   </div>
                   <div className={`win98-inset p-3 space-y-2 ${submittedClaim.triageResult?.recommendedPath === "managed" ? "ring-2 ring-accent" : ""}`}>
                     <strong className="text-sm">{t("choice.managedTitle")}</strong>
@@ -287,7 +297,7 @@ export function ClaimForm() {
           <CardHeader>
             <div className="mb-4">
               <div className="flex items-center justify-between mb-4">
-                <span className="text-sm font-medium text-primary">{t("claim.step", { n: currentStep }).replace(/3(?!\d)/, String(TOTAL_STEPS))}</span>
+                <span className="text-sm font-medium text-primary">{t("claim.step", { n: currentStep, total: TOTAL_STEPS })}</span>
                 <span className="text-sm text-muted-foreground">{stepLabel}</span>
               </div>
               <Progress value={progress} className="h-2" />
@@ -296,7 +306,7 @@ export function ClaimForm() {
 
           <CardContent>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="space-y-6">
                 {currentStep === 1 && (
                   <div className="space-y-6">
                     <div className="win98-inset p-3 flex flex-wrap items-center gap-3">

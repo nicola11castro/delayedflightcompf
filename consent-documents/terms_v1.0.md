@@ -2,12 +2,12 @@
 Version: 1.0
 Category: registration
 Mandatory: true
-Generated: 2025-06-26T17:56:10.840Z
+Generated: 2026-12-04T19:25:46.549Z
 
 ---
 
 ## 1. Service Description
-YUL Flight Delay Compensation helps passengers claim APPR compensation for flight delays at Montreal-Trudeau (YUL) and other Canadian airports.
+DelayedFlightComp helps passengers claim APPR compensation for flight delays at Montreal-Trudeau (YUL) and other Canadian airports.
 
 ## 2. Commission Structure
 We charge a 15% commission on successful claims only. No win, no fee.

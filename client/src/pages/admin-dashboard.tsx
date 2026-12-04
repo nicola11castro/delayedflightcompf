@@ -314,7 +314,7 @@ function AdminDashboardContent() {
                       <th>Delay Duration</th>
                       <th>Status</th>
                       <th>Compensation</th>
-                      <th>Commission ($105 on $700)</th>
+                      <th>Commission (15%)</th>
                       <th>POA Status</th>
                       <th>Actions</th>
                     </tr>
@@ -522,7 +522,7 @@ function AdminDashboardContent() {
                       <th>Claim ID</th>
                       <th>Passenger</th>
                       <th>Compensation</th>
-                      <th>Commission ($105)</th>
+                      <th>Commission</th>
                       <th>Invoice Status</th>
                       <th>Payment Method</th>
                       <th>Actions</th>

@@ -8,7 +8,7 @@ import { z } from "zod";
 import { storage } from "./storage";
 import { insertClaimSchema, CLAIM_STATUSES, USER_ROLES, type Claim } from "@shared/schema";
 import { estimateCompensation, getReasonStatus, isDelayBand, bandsForIssue, ISSUE_TYPES, type CompensationEstimate } from "@shared/appr";
-import { verifyEmailSignature, verifyClaimToken, signPoaUrl, pricingConfig, appUrl } from "./config";
+import { verifyEmailSignature, verifyClaimToken, signPoaUrl, kitUrl, pricingConfig, appUrl } from "./config";
 import { renderKitPdf, kitFileName, demandLetter } from "./services/kit";
 import { renderSmallClaimsPdf, smallClaimsFileName } from "./services/small-claims";
 import { runReminders } from "./services/reminders";
@@ -407,7 +407,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           eligibilityValidation: {
             isEligible: triage.tier !== "ineligible" && perPassenger > 0,
             confidence: triage.score / 100,
-            reason: `${estimate.reason} Triage: ${triage.tier} (${triage.score}/100)${triage.gates.length ? `; gates: ${triage.gates.join(", ")}` : ""}${triage.partySize > 1 ? `; ${triage.partySize} passengers` : ""}${triage.refundRule ? "; refund chosen, flat amount applies" : ""}.`,
+            reason: `${estimate.reason} Case strength: ${triage.tier}${triage.partySize > 1 ? `; ${triage.partySize} passengers` : ""}${triage.refundRule ? "; refund chosen, so the flat amount applies" : ""}.`,
             source: "rules",
             needsReview: estimate.needsReview || triage.tier === "medium",
           },
@@ -438,7 +438,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         await consentManager.recordConsent({ ...consentBase, consentType: "emailMarketing" });
       }
 
-      res.status(201).json({ ...claim, estimate, triageResult: triage, poaSignUrl: signPoaUrl(claim.claimId) });
+      res.status(201).json({ ...claim, estimate, triageResult: triage, poaSignUrl: signPoaUrl(claim.claimId), kitUrl: kitUrl(claim.claimId) });
 
       void runClaimFollowUps(claim, estimate);
     } catch (error) {
@@ -488,7 +488,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/my-claims", isAuthenticated, async (req, res) => {
     try {
       const mine = await storage.getClaimsForUser(req.user!.id, req.user!.email);
-      res.json(mine.map((claim) => ({ ...claim, poaSignUrl: claim.poaSigned ? null : signPoaUrl(claim.claimId) })));
+      res.json(mine.map((claim) => ({ ...claim, poaSignUrl: claim.poaSigned ? null : signPoaUrl(claim.claimId), kitUrl: kitUrl(claim.claimId) })));
     } catch (error) {
       console.error("My claims error:", error);
       res.status(500).json({ message: "Failed to retrieve your claims" });

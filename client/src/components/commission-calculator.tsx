@@ -75,7 +75,7 @@ export function CommissionCalculator() {
     : "";
 
   return (
-    <section id="calculator" className="py-8 bg-muted">
+    <section className="py-8 bg-muted">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="win98-panel mb-6">
           <h2 className="text-lg font-bold text-foreground mb-2">

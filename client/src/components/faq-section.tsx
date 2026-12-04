@@ -161,7 +161,7 @@ export function FaqSection() {
     : displayFaqs;
 
   return (
-    <section id="faq" className="py-12 bg-background">
+    <section className="py-12 bg-background">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="font-bold text-2xl mb-4">{t("faq.title")}</h2>

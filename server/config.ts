@@ -54,3 +54,7 @@ export function pricingConfig() {
     kitRequiresPayment: kitPriceCents > 0,
   };
 }
+
+export function kitUrl(claimId: string): string {
+  return `${appUrl()}/kit/${encodeURIComponent(claimId)}?token=${claimToken(claimId)}`;
+}

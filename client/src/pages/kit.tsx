@@ -159,7 +159,7 @@ export default function KitPage() {
                       )}
                     </>
                   ) : (
-                    <p className="text-xs text-muted-foreground">{t("kit.letterHelp")}</p>
+                    <p className="text-xs text-muted-foreground">{t("kit.waitHelp")}</p>
                   )}
                 </section>
 
