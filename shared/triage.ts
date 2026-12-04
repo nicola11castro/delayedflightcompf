@@ -5,7 +5,18 @@
  */
 import { COMPENSATION_TABLE, DENIED_BOARDING_TABLE, type CarrierSize, type DelayBand, type IssueType, getReasonStatus } from "./appr";
 
-export const TRIAGE_VERSION = 1;
+export const TRIAGE_VERSION = 2;
+
+/** APPR s. 19(3): the request for compensation must reach the carrier within one year of the disruption. */
+export const ONE_YEAR_DAYS = 365;
+
+/** Whole days between the flight date and now; null when the date is missing or unreadable. */
+export function daysSince(flightDate: string | null | undefined, now: Date = new Date()): number | null {
+  if (!flightDate) return null;
+  const date = new Date(`${flightDate.slice(0, 10)}T12:00:00Z`);
+  if (Number.isNaN(date.getTime())) return null;
+  return Math.floor((now.getTime() - date.getTime()) / 86_400_000);
+}
 
 export interface TriageAnswers {
   ticketType: "paid" | "points" | "free_staff";
@@ -83,6 +94,10 @@ export interface TriageContext {
   delayReason?: string | null;
   /** from the flight-data provider when available */
   providerMismatch?: boolean | null;
+  /** ISO date of the flight; the APPR gives one year from the disruption to claim (s. 19(3)) */
+  flightDate?: string | null;
+  /** injectable clock for tests */
+  now?: Date;
 }
 
 export function scoreTriage(answers: TriageAnswers, ctx: TriageContext): TriageResult {
@@ -98,6 +113,8 @@ export function scoreTriage(answers: TriageAnswers, ctx: TriageContext): TriageR
   if (denied && answers.presentedOnTime === false) gates.push("gate.not_presented");
   if (answers.priorClaim === "paid" || answers.settlement === "cash") gates.push("gate.already_paid");
   if (!denied && answers.outcome !== "refund" && !ctx.delayDuration) gates.push("gate.under_3h");
+  const daysSinceFlight = daysSince(ctx.flightDate, ctx.now);
+  if (daysSinceFlight !== null && daysSinceFlight > ONE_YEAR_DAYS) gates.push("gate.over_1_year");
 
   // Amount
   const refundRule = !denied && answers.outcome === "refund";
@@ -126,6 +143,7 @@ export function scoreTriage(answers: TriageAnswers, ctx: TriageContext): TriageR
     else { score -= 10; reasons.push("odds.denied_contested"); }
   }
   if (answers.priorClaim === "waiting") reasons.push("odds.waiting_airline");
+  if (daysSinceFlight !== null && daysSinceFlight > ONE_YEAR_DAYS - 90 && daysSinceFlight <= ONE_YEAR_DAYS) reasons.push("odds.deadline_soon");
   if (!ctx.carrierKnown) { score -= 5; reasons.push("odds.carrier_unknown"); }
   if (ctx.providerMismatch === true) { score -= 20; reasons.push("odds.provider_mismatch"); }
   if (ctx.providerMismatch === false) { score += 5; reasons.push("odds.provider_match"); }
@@ -133,7 +151,10 @@ export function scoreTriage(answers: TriageAnswers, ctx: TriageContext): TriageR
   score = Math.max(0, Math.min(100, score));
   let tier: TriageTier = gates.length ? "ineligible" : score >= 75 ? "strong" : score >= 50 ? "medium" : "weak";
   if (gates.length) score = 0;
-  const recommendedPath = tier === "ineligible" ? "none" : tier === "weak" ? "kit" : "managed";
+  // A medium case whose stated reason is one the APPR excludes (weather, safety, ATC) goes to the
+  // self-serve kit: the passenger still sends the letter, but we only take a mandate on cases we expect to win.
+  const recommendedPath: TriageResult["recommendedPath"] =
+    tier === "ineligible" ? "none" : tier === "weak" ? "kit" : tier === "medium" && reasonStatus === "inadmissible" ? "kit" : "managed";
 
   return {
     version: TRIAGE_VERSION,

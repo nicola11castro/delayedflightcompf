@@ -136,7 +136,7 @@ export default function KitPage() {
                       {!kit.airlineContactedAt && (
                         <>
                           <label className="text-sm">{t("kit.sentOn")}</label>
-                          <Input type="date" value={sentDate} onChange={(e) => setSentDate(e.target.value)} className="input-soft text-sm w-40" max={new Date().toISOString().slice(0, 10)} />
+                          <Input type="date" aria-label={t("kit.sentOn")} value={sentDate} onChange={(e) => setSentDate(e.target.value)} className="input-soft text-sm w-40" max={new Date().toISOString().slice(0, 10)} />
                           <Button size="sm" className="btn-primary text-sm" onClick={() => progress.mutate({ step: "sent", date: sentDate })} disabled={progress.isPending}>{t("kit.markSent")}</Button>
                         </>
                       )}

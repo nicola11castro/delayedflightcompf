@@ -65,6 +65,11 @@ export default function Register() {
       navigate("/my-claims");
     },
     onError: (error: Error) => {
+      // Keep the reason visible next to the field, not only in a toast that fades.
+      if (/already exists|existe déjà/i.test(error.message)) {
+        form.setError("email", { type: "server", message: error.message });
+        form.setFocus("email");
+      }
       toast({ title: t("auth.registerFailed"), description: error.message, variant: "destructive" });
     },
   });

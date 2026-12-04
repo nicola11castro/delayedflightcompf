@@ -14,6 +14,7 @@ import { renderSmallClaimsPdf, smallClaimsFileName } from "./services/small-clai
 import { runReminders } from "./services/reminders";
 import { flightKeyFor } from "@shared/schema";
 import { parseTriage, scoreTriage, TRIAGE_DEFAULTS } from "@shared/triage";
+import { claimLimiter, lookupLimiter } from "./security";
 import { getAirlineByFlightNumber } from "@shared/appr";
 import { sendStageEmail } from "./services/claim-emails";
 import { renderPoaPdf, storePoaPdf, poaFileName, POA_VERSION } from "./services/poa";
@@ -275,7 +276,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Flight lookup for the "check my flight" step. Falls back to what we know from the airline code.
-  app.get("/api/flights/lookup", async (req, res) => {
+  app.get("/api/flights/lookup", lookupLimiter, async (req, res) => {
     const parsed = z
       .object({ flightNumber: z.string().trim().min(3).max(10), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) })
       .safeParse(req.query);
@@ -299,7 +300,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Boarding-pass reading (AI vision). 503 tells the client to use on-device OCR instead.
   const boardingPassUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024, files: 1 } });
-  app.post("/api/boarding-pass/extract", (req, res) => {
+  app.post("/api/boarding-pass/extract", lookupLimiter, (req, res) => {
     boardingPassUpload.single("image")(req, res, async (err: unknown) => {
       if (err) return res.status(400).json({ message: "Could not read the uploaded image" });
       if (!isBoardingPassAiConfigured()) return res.status(503).json({ message: "Boarding-pass AI reading is not configured", code: "NOT_CONFIGURED" });
@@ -346,7 +347,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // -------------------------------------------------------------------------
   // Claims
   // -------------------------------------------------------------------------
-  app.post("/api/claims", uploadDocuments, async (req, res) => {
+  app.post("/api/claims", claimLimiter, uploadDocuments, async (req, res) => {
     const files = (req.files as Express.Multer.File[] | undefined) ?? [];
     try {
       const parsed = claimSubmissionSchema.safeParse(req.body);
@@ -383,6 +384,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         carrierKnown: !!airlineMatch,
         delayDuration: estimate.delayDuration,
         delayReason: data.delayReason,
+        flightDate: data.flightDate,
       });
       // The triage amount is authoritative (it knows about refunds and gates); keep the voucher deduction.
       const perPassenger = Math.max(0, triage.perPassenger - (triage.perPassenger > 0 ? estimate.mealVoucherDeduction : 0));
@@ -1333,7 +1335,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/chatbot", async (req, res) => {
+  app.post("/api/chatbot", lookupLimiter, async (req, res) => {
     try {
       const parsed = z.object({ query: z.string().trim().min(1).max(2000), context: z.string().max(2000).optional() }).safeParse(req.body);
       if (!parsed.success) {
@@ -1349,7 +1351,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/voice-search", async (req, res) => {
+  app.post("/api/voice-search", lookupLimiter, async (req, res) => {
     try {
       const parsed = z.object({ query: z.string().trim().min(1).max(2000) }).safeParse(req.body);
       if (!parsed.success) {

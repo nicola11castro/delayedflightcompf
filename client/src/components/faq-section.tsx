@@ -113,44 +113,22 @@ export function FaqSection() {
   };
 
   // Default FAQs if none loaded
-  const defaultFaqs: FaqItem[] = [
-    {
-      id: 1,
-      question: t("faq.q1"),
-      answer: t("faq.a1"),
-      category: "commission",
-      order: 1,
-      isActive: true,
-      createdAt: new Date(),
-    },
-    {
-      id: 2,
-      question: t("faq.q2"),
-      answer: t("faq.a2"),
-      category: "process",
-      order: 2,
-      isActive: true,
-      createdAt: new Date(),
-    },
-    {
-      id: 3,
-      question: t("faq.q3"),
-      answer: t("faq.a3"),
-      category: "fees",
-      order: 3,
-      isActive: true,
-      createdAt: new Date(),
-    },
-    {
-      id: 4,
-      question: t("faq.q4"),
-      answer: t("faq.a4"),
-      category: "timing",
-      order: 4,
-      isActive: true,
-      createdAt: new Date(),
-    },
-  ];
+  const defaultFaqs: FaqItem[] = ([
+    ["faq.q1", "faq.a1", "commission"],
+    ["faq.q2", "faq.a2", "process"],
+    ["faq.q3", "faq.a3", "eligibility"],
+    ["faq.q4", "faq.a4", "timing"],
+    ["faq.q5", "faq.a5", "fees"],
+    ["faq.q6", "faq.a6", "timing"],
+  ] as const).map(([q, a, category], i) => ({
+    id: i + 1,
+    question: t(q),
+    answer: t(a),
+    category,
+    order: i + 1,
+    isActive: true,
+    createdAt: new Date(),
+  }));
 
   const displayFaqs = faqs && faqs.length > 0 ? faqs : defaultFaqs;
   const filteredFaqs = searchQuery
@@ -187,6 +165,8 @@ export function FaqSection() {
                   onClick={handleChatbotQuery}
                   disabled={!searchQuery.trim() || chatbotMutation.isPending}
                   className="h-8 w-8"
+                  aria-label={t("faq.searchButton")}
+                  title={t("faq.searchButton")}
                 >
                   <Search className="h-4 w-4" />
                 </Button>
@@ -196,6 +176,9 @@ export function FaqSection() {
                   onClick={handleVoiceSearch}
                   disabled={voiceSearchMutation.isPending}
                   className={`h-8 w-8 ${isVoiceRecording ? 'voice-recording text-red-500' : ''}`}
+                  aria-label={t("faq.voiceButton")}
+                  title={t("faq.voiceButton")}
+                  aria-pressed={isVoiceRecording}
                 >
                   {isVoiceRecording ? (
                     <MicOff className="h-4 w-4" />

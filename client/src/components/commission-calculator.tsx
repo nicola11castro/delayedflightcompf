@@ -92,7 +92,7 @@ export function CommissionCalculator() {
                 <div>
                   <label className="block text-sm font-medium mb-1">{t("calc.issue")}</label>
                   <Select value={issueType} onValueChange={(value) => { setIssueType(value); setDelayDuration(""); }}>
-                    <SelectTrigger className="h-11"><SelectValue placeholder={t("calc.issuePlaceholder")} /></SelectTrigger>
+                    <SelectTrigger className="h-11" aria-label={t("calc.issue")}><SelectValue placeholder={t("calc.issuePlaceholder")} /></SelectTrigger>
                     <SelectContent>
                       {ISSUE_TYPES.map((type) => (
                         <SelectItem key={type} value={type}>{dt("issue", type)}</SelectItem>
@@ -104,7 +104,7 @@ export function CommissionCalculator() {
                 <div>
                   <label className="block text-sm font-medium mb-1">{t("calc.airline")}</label>
                   <Select value={airline} onValueChange={setAirline}>
-                    <SelectTrigger className="h-11"><SelectValue placeholder={t("calc.airlinePlaceholder")} /></SelectTrigger>
+                    <SelectTrigger className="h-11" aria-label={t("calc.airline")}><SelectValue placeholder={t("calc.airlinePlaceholder")} /></SelectTrigger>
                     <SelectContent>
                       <SelectGroup>
                         <SelectLabel>{t("calc.largeGroup")}</SelectLabel>
@@ -123,7 +123,7 @@ export function CommissionCalculator() {
                 <div>
                   <label className="block text-sm font-medium mb-1">{t("calc.delay")}</label>
                   <Select value={delayDuration} onValueChange={setDelayDuration}>
-                    <SelectTrigger className="h-11"><SelectValue placeholder={t("calc.delayPlaceholder")} /></SelectTrigger>
+                    <SelectTrigger className="h-11" aria-label={t("calc.delay")}><SelectValue placeholder={t("calc.delayPlaceholder")} /></SelectTrigger>
                     <SelectContent>
                       {bands.map((band) => <SelectItem key={band.value} value={band.value}>{dt("band", band.value)}</SelectItem>)}
                     </SelectContent>
@@ -133,7 +133,7 @@ export function CommissionCalculator() {
                 <div>
                   <label className="block text-sm font-medium mb-1">{t("calc.reason")}</label>
                   <Select value={delayReason} onValueChange={setDelayReason}>
-                    <SelectTrigger className="h-11"><SelectValue placeholder={t("calc.reasonPlaceholder")} /></SelectTrigger>
+                    <SelectTrigger className="h-11" aria-label={t("calc.reason")}><SelectValue placeholder={t("calc.reasonPlaceholder")} /></SelectTrigger>
                     <SelectContent>
                       {delayReasons.map((reason) => (
                         <SelectItem

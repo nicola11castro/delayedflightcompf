@@ -2,8 +2,11 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic, log } from "./static";
 import { scheduleReminders } from "./services/reminders";
+import { securityHeaders } from "./security";
 
 const app = express();
+app.disable("x-powered-by");
+app.use(securityHeaders());
 app.use(
   express.json({
     limit: "1mb",

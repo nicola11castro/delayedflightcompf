@@ -1,0 +1,217 @@
+[
+ {
+  "name": "FR claim created",
+  "ok": true,
+  "info": "status 201"
+ },
+ {
+  "name": "FR claim: $700 per passenger",
+  "ok": true,
+  "info": "700"
+ },
+ {
+  "name": "FR claim: strong tier, managed path",
+  "ok": true,
+  "info": "strong/managed"
+ },
+ {
+  "name": "FR claim: signed kit and POA links returned",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "FR claim: passenger-facing reason has no internal codes",
+  "ok": true,
+  "info": "Air Canada is a large carrier; a 6-9 hour delay within airline control is compensable."
+ },
+ {
+  "name": "Denied boarding: $1,800",
+  "ok": true,
+  "info": "1800"
+ },
+ {
+  "name": "Volunteered denied boarding: ineligible gate",
+  "ok": true,
+  "info": "[\"gate.volunteered\"]"
+ },
+ {
+  "name": "Weather (written): medium tier, kit path, no mandate",
+  "ok": true,
+  "info": "medium/kit"
+ },
+ {
+  "name": "Refund rule: $400 flat on large carrier",
+  "ok": true,
+  "info": "400"
+ },
+ {
+  "name": "Over one year: gate.over_1_year, $0",
+  "ok": true,
+  "info": "[\"gate.over_1_year\"]"
+ },
+ {
+  "name": "Ten months ago: deadline warning, still eligible",
+  "ok": true,
+  "info": "[\"odds.reason_admissible\",\"odds.written_reason\",\"odds.deadline_soon\"]"
+ },
+ {
+  "name": "Small carrier (Porter) 3-6h: $125",
+  "ok": true,
+  "info": "small 125"
+ },
+ {
+  "name": "Party of 3: total = 3 x 700",
+  "ok": true,
+  "info": "2100"
+ },
+ {
+  "name": "Voucher accepted: lowers odds",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "Validation rejects unknown delay band",
+  "ok": true,
+  "info": "status 400"
+ },
+ {
+  "name": "Public status by claim ID works",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "Unknown claim ID → 404",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "Lookup by email needs sign-in",
+  "ok": true,
+  "info": "status 401"
+ },
+ {
+  "name": "Kit status with token",
+  "ok": true,
+  "info": "status 200"
+ },
+ {
+  "name": "Kit status without token refused",
+  "ok": true,
+  "info": "status 403"
+ },
+ {
+  "name": "Choose kit (free while unpriced)",
+  "ok": true,
+  "info": "status 200 {\"claimId\":\"YUL-TBuR5bjS-33450c\",\"passengerName\":\"Marie Tremblay\",\"flightNumber\":\"AC123\",\"flightDate"
+ },
+ {
+  "name": "Kit progress: letter sent",
+  "ok": true,
+  "info": "status 200"
+ },
+ {
+  "name": "Kit PDF downloads",
+  "ok": true,
+  "info": "status 200 5978 bytes"
+ },
+ {
+  "name": "Kit progress: airline refused",
+  "ok": true,
+  "info": "status 200"
+ },
+ {
+  "name": "Small-claims PDF downloads",
+  "ok": true,
+  "info": "status 200 4784 bytes"
+ },
+ {
+  "name": "Register",
+  "ok": true,
+  "info": "status 201 {\"message\":\"Registration successful\",\"user\":{\"id\":\"e5602bfa-a9fe-44cb-9b3a-e7d15"
+ },
+ {
+  "name": "Forgot password returns neutral 200",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "Reset link logged when SMTP is off",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "Reset password with token",
+  "ok": true,
+  "info": "status 200 {\"message\":\"Password updated\",\"user\":{\"id\":\"e5602bfa-a9fe-44cb-9b3a-e7d15de37aae"
+ },
+ {
+  "name": "Reset token is single-use",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "Login with new password",
+  "ok": true,
+  "info": "status 200"
+ },
+ {
+  "name": "Old password rejected",
+  "ok": true,
+  "info": "status 401"
+ },
+ {
+  "name": "Setup senior admin",
+  "ok": true,
+  "info": "status 200"
+ },
+ {
+  "name": "Status change needs admin",
+  "ok": true,
+  "info": "status 401"
+ },
+ {
+  "name": "Admin status → under-review",
+  "ok": true,
+  "info": "status 200 {\"id\":49,\"claimId\":\"YUL-TBuR5bjS-33450c\",\"userId\":null,\"language\":\"fr\",\"passenge"
+ },
+ {
+  "name": "Admin status → approved",
+  "ok": true,
+  "info": "status 200 {\"id\":49,\"claimId\":\"YUL-TBuR5bjS-33450c\",\"userId\":null,\"language\":\"fr\",\"passenge"
+ },
+ {
+  "name": "Admin status → paid",
+  "ok": true,
+  "info": "status 200 {\"id\":49,\"claimId\":\"YUL-TBuR5bjS-33450c\",\"userId\":null,\"language\":\"fr\",\"passenge"
+ },
+ {
+  "name": "Public status reflects paid",
+  "ok": true,
+  "info": "paid"
+ },
+ {
+  "name": "Admin detail includes events",
+  "ok": true,
+  "info": "id,claimId,userId,language,passengerName,email,flightNumber,flightDate,departureAirport,arrivalAirport,issueType,delayDuration,delayReason,mealVouchers,boardingPassUrl,documentsUrls,status,compensationAmount,commissionAmount,poaRequested,poaSigned,poaSignedAt,poaDocumentUrl,airlineContactedAt,airlineDeadlineAt,ctaFiledAt,flightData,partySize,triage,triageTier,serviceLevel,kitPaidAt,kitStripeSessionId,kitDeadlineReminderAt,escalationPath,smallClaimsFiledAt,airlineRefusedAt,teamReminderAt,paymentStatus,paymentLinkUrl,stripeSessionId,paidAt,poaConsent,allClaimConsentsAccepted,emailMarketingConsentClaim,eligibilityValidation,statusHistory,createdAt,updatedAt,events,lifecycle,poaSignUrl,flightCase,flightKey"
+ },
+ {
+  "name": "Reminders run",
+  "ok": true,
+  "info": "status 200 {\"overdue\":0,\"nearLimit\":0,\"kitNudged\":0}"
+ },
+ {
+  "name": "Admin claim list",
+  "ok": true,
+  "info": "count 9"
+ },
+ {
+  "name": "Stats endpoint",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "Calculator 3-6h large → $400",
+  "ok": true,
+  "info": "{\"eligible\":true,\"needsReview\":false,\"reasonStatus\":\"admissible\",\"issueType\":\"delayed\",\"carrierSize\":\"large\",\"carrierKno"
+ }
+]

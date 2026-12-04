@@ -10,6 +10,7 @@ import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import session from "express-session";
 import connectPg from "connect-pg-simple";
+import { authLimiter, emailLimiter } from "./security";
 import { createHash, randomBytes, randomUUID, scrypt as scryptCallback, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import type { Express, RequestHandler } from "express";
@@ -167,7 +168,7 @@ export async function setupAuth(app: Express) {
   });
 
   // Create an account, record the registration consents, and sign the user in.
-  app.post("/api/register", async (req, res, next) => {
+  app.post("/api/register", emailLimiter, async (req, res, next) => {
     try {
       const parsed = registerUserSchema.safeParse(req.body);
       if (!parsed.success) {
@@ -224,7 +225,7 @@ export async function setupAuth(app: Express) {
     }
   });
 
-  app.post("/api/login", (req, res, next) => {
+  app.post("/api/login", authLimiter, (req, res, next) => {
     const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ message: "Email and password are required" });
@@ -264,7 +265,7 @@ export async function setupAuth(app: Express) {
   });
 
   // Password reset: always answer 200 so the endpoint cannot be used to probe emails.
-  app.post("/api/forgot-password", async (req, res) => {
+  app.post("/api/forgot-password", emailLimiter, async (req, res) => {
     const parsed = forgotPasswordSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ message: "A valid email address is required" });
@@ -287,7 +288,7 @@ export async function setupAuth(app: Express) {
     res.json({ message: "If an account exists for that email, a reset link has been sent." });
   });
 
-  app.post("/api/reset-password", async (req, res, next) => {
+  app.post("/api/reset-password", authLimiter, async (req, res, next) => {
     const parsed = resetPasswordSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ message: parsed.error.errors[0]?.message ?? "Invalid request" });
@@ -313,7 +314,7 @@ export async function setupAuth(app: Express) {
     }
   });
 
-  app.post("/api/verify-email/request", isAuthenticated, async (req, res) => {
+  app.post("/api/verify-email/request", emailLimiter, isAuthenticated, async (req, res) => {
     try {
       const user = await storage.getUser(req.user!.id);
       if (!user) return res.status(404).json({ message: "User not found" });

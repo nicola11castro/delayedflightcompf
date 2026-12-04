@@ -299,7 +299,7 @@ export function ClaimForm() {
                 <span className="text-sm font-medium text-primary">{t("claim.step", { n: currentStep, total: TOTAL_STEPS })}</span>
                 <span className="text-sm text-muted-foreground">{stepLabel}</span>
               </div>
-              <Progress value={progress} className="h-2" />
+              <Progress value={progress} className="h-2" aria-label={t("claim.step", { n: currentStep, total: TOTAL_STEPS })} />
             </div>
           </CardHeader>
 
@@ -380,7 +380,7 @@ export function ClaimForm() {
                             <FormLabel>{t("claim.whatHappened")}</FormLabel>
                             <FormControl>
                               <Select onValueChange={(value) => { field.onChange(value); form.setValue("delayDuration", ""); }} value={field.value}>
-                                <SelectTrigger><SelectValue placeholder={t("claim.selectIssue")} /></SelectTrigger>
+                                <SelectTrigger aria-label={t("claim.whatHappened")}><SelectValue placeholder={t("claim.selectIssue")} /></SelectTrigger>
                                 <SelectContent>
                                   {ISSUE_TYPES.map((type) => <SelectItem key={type} value={type}>{dt("issue", type)}</SelectItem>)}
                                 </SelectContent>
@@ -395,7 +395,7 @@ export function ClaimForm() {
                             <FormLabel>{t("claim.delayDuration")}</FormLabel>
                             <FormControl>
                               <Select onValueChange={field.onChange} value={field.value || ""}>
-                                <SelectTrigger><SelectValue placeholder={t("claim.selectDelay")} /></SelectTrigger>
+                                <SelectTrigger aria-label={t("claim.delayDuration")}><SelectValue placeholder={t("claim.selectDelay")} /></SelectTrigger>
                                 <SelectContent>
                                   {bands.map((band) => <SelectItem key={band.value} value={band.value}>{dt("band", band.value)}</SelectItem>)}
                                 </SelectContent>
@@ -413,7 +413,7 @@ export function ClaimForm() {
                                 field.onChange(value);
                                 window.dispatchEvent(new CustomEvent("clippyTrigger", { detail: { context: "claim-form", data: { delayReason: value, flightNumber: form.getValues("flightNumber") } } }));
                               }} value={field.value || ""}>
-                                <SelectTrigger><SelectValue placeholder={t("claim.selectReason")} /></SelectTrigger>
+                                <SelectTrigger aria-label={t("claim.delayReason")}><SelectValue placeholder={t("claim.selectReason")} /></SelectTrigger>
                                 <SelectContent>
                                   {delayReasons.map((reason) => (
                                     <SelectItem key={reason.value} value={reason.value} className={!reason.valid ? "text-red-600 dark:text-red-400" : reason.status === "unknown" ? "font-bold" : ""}>

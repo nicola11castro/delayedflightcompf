@@ -144,6 +144,7 @@ On hosts with ephemeral disks (Railway/Render without a volume) uploaded documen
 
 - [Full-experience audit (4 Dec 2026)](docs/audit-2026-12-04/README.md): every passenger and team screen tested in a real browser, findings, fixes, and the checklist of what is still needed to operate.
 - [Visual and copy redesign (4 Dec 2026)](docs/redesign-2026-12-04/README.md): the new design system, the rebuilt home page, the rewritten EN/FR copy, with before/after screenshots.
+- [Workflow tests, audits and product optimization (4 Dec 2026)](docs/optimization-2026-12-04/README.md): 43 API workflow checks, the browser journey, security hardening (headers, rate limits), accessibility to zero violations, the one-year deadline gate, and the two research briefs (law and market) behind the copy changes.
 
 ## Known gaps
 

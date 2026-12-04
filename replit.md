@@ -199,3 +199,10 @@ Preferred communication style: Simple, everyday language.
 - Windows 98 theme replaced by a warm, calm design system (Inter + Fraunces, rounded cards, pill buttons, dark mode). Tailwind colour tokens fixed (hsl wrapping).
 - Home rebuilt: human headline, free flight check, "three steps" section, facts band, calmer footer; mascot removed; section order start → estimate → track → questions.
 - All customer-facing copy rewritten in EN and FR to be plain, kind and honest. See docs/redesign-2026-12-04.
+
+## 2026-12-04 — Workflow tests, security hardening, product optimization
+- 43 API workflow checks (FR, denied boarding, refund rule, one-year deadline, small carrier, party size, kit and PDFs, password reset, admin statuses, reminders) and the full browser journey pass. See docs/optimization-2026-12-04.
+- Security: headers (nosniff, frame deny, referrer, permissions, COOP; HSTS + CSP in production), in-memory rate limiting on auth, claims and lookups (server/security.ts, `RATE_LIMIT_OFF=1` for local test runs).
+- Accessibility: home and guide pages at 0 axe violations (labelled selects, date fields, progress bar, icon buttons; guide buttons recoloured).
+- Triage v2: hard gate when the flight is more than one year old (APPR s. 19(3)), "deadline soon" warning from 9 months; medium cases with an excluded reason go to the kit, not a mandate.
+- Copy from research: honest amounts ($400 to $1,000; $2,400 only for denied boarding), the "safety" answer per WestJet v. Lareau (FCA 2025), federal queue quantified, 2026 small-claims mediation rule, two new FAQs (never pays, deadline).

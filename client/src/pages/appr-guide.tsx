@@ -20,11 +20,9 @@ export function ApprGuide() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="card-soft mb-6">
           <div className="flex items-center gap-4 mb-4 flex-wrap">
-            <Link href="/">
-              <Button variant="outline" size="sm" className="btn-secondary">
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                {t("guide.back")}
-              </Button>
+            <Link href="/" className="btn-outline !py-1.5 text-sm">
+              <ArrowLeft className="h-4 w-4" />
+              {t("guide.back")}
             </Link>
             <h1 className="text-xl font-bold text-foreground">{t("guide.title")}</h1>
           </div>
@@ -116,10 +114,10 @@ export function ApprGuide() {
         <Card className="card-soft">
           <CardHeader><CardTitle className="text-lg font-semibold">{t("guide.resources")}</CardTitle></CardHeader>
           <CardContent className="space-y-4">
-            <Button variant="outline" className="btn-secondary w-full justify-start" onClick={() => window.open("https://otc-cta.gc.ca/eng/air-passenger-protection-regulations", "_blank")}>
-              <ExternalLink className="h-4 w-4 mr-2" />
+            <a href="https://otc-cta.gc.ca/eng/air-passenger-protection-regulations" target="_blank" rel="noopener noreferrer" className="btn-outline w-full !justify-start">
+              <ExternalLink className="h-4 w-4" />
               {t("guide.cta")}
-            </Button>
+            </a>
             <div className="surface p-4 bg-yellow-50 dark:bg-yellow-900/20">
               <h3 className="font-semibold text-sm mb-2 text-yellow-800 dark:text-yellow-200">{t("guide.notes")}</h3>
               <ul className="text-sm text-yellow-700 dark:text-yellow-300 space-y-1">

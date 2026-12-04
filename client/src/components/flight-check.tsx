@@ -84,12 +84,12 @@ export function FlightCheck() {
       <p className="text-sm text-muted-foreground mb-5">{t("check.lead")}</p>
       <div className="grid sm:grid-cols-2 gap-3">
         <div>
-          <label className="block text-sm font-medium mb-1.5">{t("check.flightNumber")}</label>
-          <Input value={flightNumber} onChange={(e) => setFlightNumber(e.target.value)} placeholder={t("check.flightNumberPlaceholder")} className="h-11" autoCapitalize="characters" />
+          <label htmlFor="check-flight-number" className="block text-sm font-medium mb-1.5">{t("check.flightNumber")}</label>
+          <Input id="check-flight-number" value={flightNumber} onChange={(e) => setFlightNumber(e.target.value)} placeholder={t("check.flightNumberPlaceholder")} className="h-11" autoCapitalize="characters" />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1.5">{t("check.date")}</label>
-          <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="h-11" max={new Date().toISOString().slice(0, 10)} />
+          <label htmlFor="check-flight-date" className="block text-sm font-medium mb-1.5">{t("check.date")}</label>
+          <Input id="check-flight-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className="h-11" max={new Date().toISOString().slice(0, 10)} />
         </div>
       </div>
       <Button className="btn-primary w-full mt-4 h-11 text-base" onClick={() => lookup.mutate()} disabled={!canCheck || lookup.isPending}>
