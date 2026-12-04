@@ -140,6 +140,11 @@ Pricing amounts are deliberately configurable (`KIT_PRICE_CENTS`, `ESCALATED_COM
 
 On hosts with ephemeral disks (Railway/Render without a volume) uploaded documents are lost on redeploy; attach a persistent volume or move uploads to object storage (S3/R2) before taking real claims.
 
+## Reports and screenshots
+
+- [Full-experience audit (4 Dec 2026)](docs/audit-2026-12-04/README.md): every passenger and team screen tested in a real browser, findings, fixes, and the checklist of what is still needed to operate.
+- [Visual and copy redesign (4 Dec 2026)](docs/redesign-2026-12-04/README.md): the new design system, the rebuilt home page, the rewritten EN/FR copy, with before/after screenshots.
+
 ## Known gaps
 
 - Uploaded documents live on local disk (see above).
