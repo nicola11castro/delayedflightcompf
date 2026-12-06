@@ -75,6 +75,22 @@ export const MAX_COMPENSATION = DENIED_BOARDING_TABLE["9+"];
 
 export const COMMISSION_RATE = 0.15;
 
+/** Default self-serve kit price in cents (CAD). Override with KIT_PRICE_CENTS; 0 makes the kit free. */
+export const KIT_PRICE_CENTS_DEFAULT = 2900;
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * "You never pay twice": on a managed claim, the kit fee the passenger already
+ * paid counts in full against our commission. Amounts are in dollars; the fee
+ * due never goes below zero (the difference is not refunded).
+ */
+export function applyKitCredit(commissionAmount: number, kitPaidCents = 0): { gross: number; credit: number; due: number } {
+  const gross = round2(Math.max(0, Number(commissionAmount) || 0));
+  const credit = round2(Math.min(gross, Math.max(0, Number(kitPaidCents) || 0) / 100));
+  return { gross, credit, due: round2(gross - credit) };
+}
+
 export interface AirlineCompensation {
   short: number; // 3-6 hours
   medium: number; // 6-9 hours

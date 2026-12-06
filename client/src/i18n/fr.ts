@@ -797,4 +797,12 @@ En cochant la case, vous consentez à recevoir des courriels promotionnels.`,
   "seo.pricing.desc": "Aucuns frais cachés. La vérification est gratuite, la trousse autonome est un petit montant fixe et vous gardez 100 %, la réclamation gérée coûte 15 % de ce que vous recevez réellement.",
   "seo.guide.title": "Les droits des passagers aériens au Canada (RPPA), expliqués",
   "seo.guide.desc": "Ce que la compagnie vous doit pour un retard, une annulation ou un refus d'embarquement, la règle des 30 jours, la limite d'un an, et quoi faire quand la compagnie invoque la « sécurité ».",
+
+  // Prix de la trousse et crédit (« vous ne payez jamais deux fois »)
+  "pricing.kitCredit": "Vous nous confiez le dossier plus tard? Les {price} sont déduits intégralement de nos honoraires de 15 %. Vous ne payez jamais deux fois.",
+  "pricing.kitOnUs": "Le paiement par carte arrive bientôt; d'ici là, la trousse est offerte.",
+  "choice.kitCredit": "Si vous nous confiez le dossier plus tard, le prix de la trousse est déduit intégralement de nos honoraires.",
+  "kit.credit": "Vous voulez qu'on s'en occupe plus tard? Les {price} sont déduits intégralement de nos honoraires : vous ne payez jamais deux fois.",
+  "kit.onUs": "Le paiement par carte n'est pas encore ouvert : cette trousse de {price} est offerte.",
+  "status.kitCredit": "votre trousse de {credit} est déduite",
 };

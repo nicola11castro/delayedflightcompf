@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { DEFAULT_APP_URL } from "@shared/brand";
+import { KIT_PRICE_CENTS_DEFAULT } from "@shared/appr";
 
 /** Public URL of the site, used in emails (verification, reset, unsubscribe). */
 export function appUrl(): string {
@@ -43,9 +44,9 @@ export function signPoaUrl(claimId: string): string {
   return `${appUrl()}/sign/${encodeURIComponent(claimId)}?token=${claimToken(claimId)}`;
 }
 
-/** Pricing knobs. Amounts stay unset until the owner decides; the UI then says "to be announced". */
+/** Pricing knobs. The kit defaults to $29 (owner decision, 6 Dec 2026); the escalated percentage stays "to be announced" until set. */
 export function pricingConfig() {
-  const kitPriceCents = Number(process.env.KIT_PRICE_CENTS ?? 0) || 0;
+  const kitPriceCents = process.env.KIT_PRICE_CENTS !== undefined ? Number(process.env.KIT_PRICE_CENTS) || 0 : KIT_PRICE_CENTS_DEFAULT;
   const escalatedCommissionPct = process.env.ESCALATED_COMMISSION_PCT ? Number(process.env.ESCALATED_COMMISSION_PCT) : null;
   return {
     commissionPct: 15,

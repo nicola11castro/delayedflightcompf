@@ -111,10 +111,10 @@ the server all share.
 
 ## Two ways to be served
 
-- **Self-serve kit** (`/kit/:claimId`): eligibility summary, evidence checklist, bilingual demand letter (shown on screen and in a PDF), the passenger records the date they sent it, the 30-day countdown runs, and when the airline refuses the page offers the CTA, a Québec small-claims file (`/api/claims/:claimId/small-claims.pdf`: exhibit index, draft statement of claim, hearing script) or handing the file to us. `KIT_PRICE_CENTS` puts the kit behind a Stripe checkout; while unset the kit is free.
+- **Self-serve kit** (`/kit/:claimId`): eligibility summary, evidence checklist, bilingual demand letter (shown on screen and in a PDF), the passenger records the date they sent it, the 30-day countdown runs, and when the airline refuses the page offers the CTA, a Québec small-claims file (`/api/claims/:claimId/small-claims.pdf`: exhibit index, draft statement of claim, hearing script) or handing the file to us. The kit costs $29 by default (`KIT_PRICE_CENTS` overrides it, `0` makes it free) and is charged through Stripe; while Stripe is not configured the kit is delivered free with a note. A kit fee counts in full against the 15% managed fee if the passenger later signs the mandate ("you never pay twice").
 - **Managed** (mandate): the passenger signs the Power of Attorney and the team runs the file from the admin claim page.
 
-Pricing amounts are deliberately configurable (`KIT_PRICE_CENTS`, `ESCALATED_COMMISSION_PCT`); `/pricing` shows "to be announced" until they are set.
+Pricing stays configurable (`KIT_PRICE_CENTS`, `ESCALATED_COMMISSION_PCT`); `/pricing` shows "to be announced" for the escalated percentage until it is set.
 
 ## Team operations
 

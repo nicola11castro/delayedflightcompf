@@ -7,7 +7,7 @@ import { useSeo } from "@/components/seo";
 import { BookOpen, Handshake, Scale, CheckCircle } from "lucide-react";
 
 interface Config {
-  pricing?: { commissionPct: number; escalatedCommissionPct: number | null; kitPriceCents: number; kitRequiresPayment: boolean };
+  pricing?: { commissionPct: number; escalatedCommissionPct: number | null; kitPriceCents: number; kitRequiresPayment: boolean; kitPaymentLive?: boolean };
 }
 
 export default function Pricing() {
@@ -15,11 +15,13 @@ export default function Pricing() {
   useSeo({ title: t("seo.pricing.title"), description: t("seo.pricing.desc"), path: "/pricing" });
   const { data } = useQuery<Config>({ queryKey: ["/api/config"] });
   const pricing = data?.pricing;
-  const kitPrice = pricing ? (pricing.kitPriceCents > 0 ? `$${(pricing.kitPriceCents / 100).toFixed(2)} CAD` : t("pricing.tba")) : "";
+  const dollars = (cents: number) => `$${Number.isInteger(cents / 100) ? cents / 100 : (cents / 100).toFixed(2)} CAD`;
+  const kitPrice = pricing ? (pricing.kitPriceCents > 0 ? dollars(pricing.kitPriceCents) : t("pricing.tba")) : "";
+  const kitExtra = pricing && pricing.kitPriceCents > 0 ? `${t("pricing.kitCredit", { price: kitPrice })}${pricing.kitPaymentLive ? "" : ` ${t("pricing.kitOnUs")}`}` : undefined;
   const escalated = pricing?.escalatedCommissionPct ? t("pricing.escalatedFee", { pct: pricing.escalatedCommissionPct }) : t("pricing.tba");
 
   const tiers = [
-    { icon: BookOpen, title: t("pricing.kitTitle"), who: t("pricing.kitWho"), includes: t("pricing.kitIncludes"), price: kitPrice, note: t("pricing.kitKeep"), cta: { href: "/#claims", label: t("hero.submit") } },
+    { icon: BookOpen, title: t("pricing.kitTitle"), who: t("pricing.kitWho"), includes: t("pricing.kitIncludes"), price: kitPrice, note: t("pricing.kitKeep"), extra: kitExtra, cta: { href: "/#claims", label: t("hero.submit") } },
     { icon: Handshake, title: t("pricing.managedTitle"), who: t("pricing.managedWho"), includes: t("pricing.managedIncludes"), price: t("pricing.managedFee", { pct: pricing?.commissionPct ?? 15 }), note: t("pricing.noWin"), cta: { href: "/#claims", label: t("hero.submit") } },
     { icon: Scale, title: t("pricing.escalatedTitle"), who: t("pricing.escalatedWho"), includes: t("pricing.escalatedIncludes"), price: escalated, note: t("pricing.noWin"), cta: { href: "/appr-guide", label: t("footer.guide") } },
   ];
@@ -44,6 +46,7 @@ export default function Pricing() {
               <div className="font-display text-2xl font-semibold">{tier.price}</div>
               <p className="text-sm text-muted-foreground">{tier.includes}</p>
               <p className="text-sm flex items-start gap-2"><CheckCircle className="h-4 w-4 mt-0.5 text-secondary flex-shrink-0" />{tier.note}</p>
+              {"extra" in tier && tier.extra && <p className="text-xs text-muted-foreground">{tier.extra}</p>}
               <Link href={tier.cta.href} className={`mt-auto ${i === 1 ? "btn-primary" : "btn-outline"} w-full`}>{tier.cta.label}</Link>
             </div>
           ))}

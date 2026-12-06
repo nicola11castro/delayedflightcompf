@@ -207,10 +207,27 @@ The claim events table already records most of the operational dates; a weekly q
 | 60 days | Level 3 automation for strong-tier letters with approval, flight data provider, document storage off local disk, reviews flow on payout |
 | 90 days | Measure the win rate; decide on paid search; escalation product (small-claims file plus mediation prep) priced from measured time |
 
+## 12b. Pricing decision taken after this report: the $29 kit and "you never pay twice"
+
+Decided by the owner on 6 December and built the same day.
+
+| Rule | Before | After |
+| --- | --- | --- |
+| Kit price | Unset, site said "to be announced", kit free | $29 CAD by default (`KIT_PRICE_CENTS` overrides it, `0` makes it free) |
+| Kit bought, then mandate signed | Kit price plus the full 15% | The $29 counts in full against the 15%; on a $700 claim the fee due is $76, not $105 |
+| Kit price higher than the fee | n/a | Nothing more is owed; the difference is not refunded |
+| Card payment not configured yet | Kit locked with a "write to us" message | Kit delivered free with a note that says so; nothing is credited later because nothing was paid |
+
+Where it shows: the pricing page, the choice step after the verdict, the kit page, the tracker ("after our fee of $76; your $29 kit is counted against it"), the approved and paid emails, the admin claim page ("Fee due $76, after $29 kit credit"), the Stripe invoice amount, and section 4 of the terms (legal version 2.1). The rule itself is one shared function with unit tests (`npm run test:unit`); the amount the passenger actually paid is stored on the claim when Stripe confirms the payment.
+
+![Pricing page with the credit line](20-pricing-kit-credit.png)
+![Tracker showing the kit credit](21-tracker-kit-credit.png)
+![Kit delivered free while card payment is not configured](22-kit-on-us.png)
+
 ## 13. Decisions for the owner
 
-1. Prices for the kit and the escalation step (the site says "to be announced" and the kit is free until set).
-2. Fee wording: 15% taxes included (current) or plus taxes.
+1. The escalation step's percentage (the kit is now $29; see section 12b).
+2. Fee wording: 15% taxes included (current) or plus taxes; the kit is currently "plus taxes".
 3. Money flow: airline pays the passenger directly and we invoice (recommended), or funds through our account (permit and trust questions).
 4. Business registration (NEQ), then GST/QST, insurance, and the named privacy officer.
 5. Lawyer review of the legal texts with the checklist in section 9, starting with the practice-of-law question on the kit.
@@ -231,3 +248,4 @@ The claim events table already records most of the operational dates; a weekly q
 | B8 | This report, README, commit and push | Done with this commit |
 | B9 | Legal compliance audit | Done (section 9) |
 | B10 | SEO foundations and launch marketing plan | Done (section 10) |
+| B11 | Kit at $29 with full credit against the 15% fee | Done (section 12b) |

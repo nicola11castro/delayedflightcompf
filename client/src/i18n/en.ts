@@ -823,6 +823,14 @@ By checking the box, you consent to receive marketing emails.`,
   "seo.pricing.desc": "No hidden fees. Checking is free, the self-serve kit is a small flat fee and you keep 100%, the managed claim costs 15% of what you actually receive.",
   "seo.guide.title": "Canadian air passenger rights (APPR), explained",
   "seo.guide.desc": "What the airline owes you for a delay, a cancellation or denied boarding, the 30-day answer rule, the one-year deadline, and what to do when the airline says \"safety\".",
+
+  // Kit price and credit ("you never pay twice")
+  "pricing.kitCredit": "Hand us the file later? The {price} counts in full against our 15% fee. You never pay twice.",
+  "pricing.kitOnUs": "Card payment opens soon; until then the kit is on us.",
+  "choice.kitCredit": "If you later hand us the file, the kit price counts in full against our fee.",
+  "kit.credit": "Later want us to handle it? The {price} counts in full against our fee: you never pay twice.",
+  "kit.onUs": "Card payment is not open yet, so this {price} kit is on us.",
+  "status.kitCredit": "your {credit} kit is counted against it",
 } as const;
 
 export type TranslationKey = keyof typeof en;

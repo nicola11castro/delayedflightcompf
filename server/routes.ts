@@ -17,7 +17,7 @@ import { parseTriage, scoreTriage, TRIAGE_DEFAULTS } from "@shared/triage";
 import { claimLimiter, lookupLimiter } from "./security";
 import { publicClaimView } from "./public-claim";
 import { LEGAL_VERSION } from "@shared/legal";
-import { getAirlineByFlightNumber } from "@shared/appr";
+import { getAirlineByFlightNumber, applyKitCredit } from "@shared/appr";
 import { sendStageEmail } from "./services/claim-emails";
 import { renderPoaPdf, storePoaPdf, poaFileName, POA_VERSION } from "./services/poa";
 import { createCommissionCheckout, createKitCheckout, isStripeConfigured, verifyStripeSignature } from "./services/stripe";
@@ -273,7 +273,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       boardingPassAi: isBoardingPassAiConfigured(),
       assistant: isAiConfigured(),
       payments: isStripeConfigured(),
-      pricing: pricingConfig(),
+      pricing: { ...pricingConfig(), kitPaymentLive: isStripeConfigured() },
     });
   });
 
@@ -658,7 +658,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           passengerName: claim.passengerName,
           email: claim.email,
           compensationAmount: Number(claim.compensationAmount ?? 0),
-          commissionAmount: Number(claim.commissionAmount ?? 0),
+          commissionAmount: applyKitCredit(Number(claim.commissionAmount ?? 0), claim.kitPaidCents ?? 0).due,
+          kitCredit: applyKitCredit(Number(claim.commissionAmount ?? 0), claim.kitPaidCents ?? 0).credit,
           status: claim.status,
           paymentMethod: claim.poaSigned ? "POA (direct deduction)" : "Invoice after payout",
         }));
@@ -734,6 +735,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       if (claim.paymentStatus === "paid") {
         return res.status(400).json({ message: "This commission is already paid" });
+      }
+      if (applyKitCredit(Number(claim.commissionAmount), claim.kitPaidCents ?? 0).due <= 0) {
+        return res.status(400).json({ message: "The kit fee already paid covers our fee: nothing to invoice" });
       }
 
       let paymentLink = claim.paymentLinkUrl ?? undefined;
@@ -1180,9 +1184,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // -------------------------------------------------------------------------
   // Self-serve kit and small-claims file (passenger, via own account or signed link)
   // -------------------------------------------------------------------------
+  /** The kit is locked only when it has a price, is unpaid, and card payment is actually available. */
+  const kitLocked = (claim: Claim) => pricingConfig().kitRequiresPayment && !claim.kitPaidAt && isStripeConfigured();
   const kitStatus = (claim: Claim) => {
     const pricing = pricingConfig();
-    const unlocked = !pricing.kitRequiresPayment || !!claim.kitPaidAt;
+    // Card payment not live yet: the kit is on us (nothing is credited later because nothing was paid).
+    const complimentary = pricing.kitRequiresPayment && !claim.kitPaidAt && !isStripeConfigured();
+    const unlocked = !kitLocked(claim);
     const filingLimit = new Date(`${claim.flightDate}T00:00:00Z`);
     filingLimit.setUTCFullYear(filingLimit.getUTCFullYear() + 1);
     return {
@@ -1200,8 +1208,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       serviceLevel: claim.serviceLevel,
       eligibility: claim.eligibilityValidation ?? null,
       unlocked,
-      requiresPayment: pricing.kitRequiresPayment && !claim.kitPaidAt,
+      requiresPayment: pricing.kitRequiresPayment && !claim.kitPaidAt && isStripeConfigured(),
       priceCents: pricing.kitPriceCents,
+      complimentary,
+      kitPaidCents: claim.kitPaidCents ?? 0,
       paymentsConfigured: isStripeConfigured(),
       letter: unlocked ? demandLetter(claim) : null,
       airlineContactedAt: claim.airlineContactedAt,
@@ -1243,8 +1253,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         await storage.addClaimEvent({ claimId: claim.id, type: "system", message: "Passenger opened the kit while mandated; mandate kept, kit provided as a courtesy" });
       }
       if (pricing.kitRequiresPayment && !updated.kitPaidAt) {
-        if (!isStripeConfigured()) {
-          return res.status(503).json({ message: "Online payment is not available yet. Write to us and we will send the kit by email.", code: "PAYMENTS_NOT_CONFIGURED" });
+        if (!kitLocked(updated)) {
+          if (switchToKit) {
+            await storage.addClaimEvent({ claimId: claim.id, type: "system", message: "Passenger chose the self-serve kit (provided free: online payment not configured)" });
+            void sendStageEmail(updated, "kit_ready");
+          }
+          return res.json(kitStatus(updated));
         }
         const session = await createKitCheckout(updated, pricing.kitPriceCents);
         updated = await storage.updateClaim(updated.id, { kitStripeSessionId: session.id });
@@ -1295,7 +1309,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { claim, allowed } = await loadClaimForPassenger(req);
       if (!claim) return res.status(404).json({ message: "Claim not found" });
       if (!allowed) return res.status(403).json({ message: "This link is not valid for this claim" });
-      if (pricingConfig().kitRequiresPayment && !claim.kitPaidAt) return res.status(402).json({ message: "The kit is unlocked after payment" });
+      if (kitLocked(claim)) return res.status(402).json({ message: "The kit is unlocked after payment" });
       const pdf = await renderKitPdf(claim);
       res.setHeader("Content-Type", "application/pdf");
       res.setHeader("Content-Disposition", `inline; filename="${kitFileName(claim.claimId)}"`);
@@ -1330,11 +1344,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(400).json({ message: "Invalid signature" });
     }
     try {
-      const event = req.body as { type?: string; data?: { object?: { id?: string; payment_status?: string; metadata?: { kind?: string } } } };
+      const event = req.body as { type?: string; data?: { object?: { id?: string; payment_status?: string; metadata?: { kind?: string }; amount_total?: number } } };
       if (event.type === "checkout.session.completed" && event.data?.object?.id && event.data.object.payment_status === "paid" && event.data.object.metadata?.kind === "kit") {
         const claim = await storage.getClaimByKitSession(event.data.object.id);
         if (claim && !claim.kitPaidAt) {
-          const updated = await storage.updateClaim(claim.id, { kitPaidAt: new Date(), serviceLevel: "kit" });
+          const paidCents = typeof event.data.object.amount_total === "number" ? event.data.object.amount_total : pricingConfig().kitPriceCents;
+          const updated = await storage.updateClaim(claim.id, { kitPaidAt: new Date(), kitPaidCents: paidCents, serviceLevel: "kit" });
           await storage.addClaimEvent({ claimId: claim.id, type: "payment", message: "Self-serve kit paid through Stripe", metadata: { sessionId: event.data.object.id } });
           void sendStageEmail(updated, "kit_ready");
         }

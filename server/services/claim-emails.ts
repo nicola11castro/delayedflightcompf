@@ -3,6 +3,7 @@
  * as a claim event so the admin timeline shows what the passenger received.
  */
 import type { Claim } from "@shared/schema";
+import { applyKitCredit } from "@shared/appr";
 import { BRAND_NAME, SUPPORT_EMAIL } from "@shared/brand";
 import { emailService } from "./email";
 import { storage } from "../storage";
@@ -37,8 +38,10 @@ function copyFor(claim: Claim, stage: ClaimStage, extras: { paymentLink?: string
   const kit = claim.serviceLevel === "kit";
   const comp = money(claim.compensationAmount);
   // On the self-serve kit the passenger keeps everything: never quote a fee.
-  const fee = kit ? "" : money(claim.commissionAmount);
-  const net = !kit && claim.compensationAmount && claim.commissionAmount ? money(String(Number(claim.compensationAmount) - Number(claim.commissionAmount))) : "";
+  const feeParts = applyKitCredit(Number(claim.commissionAmount ?? 0), claim.kitPaidCents ?? 0);
+  const creditNote = feeParts.credit > 0 ? (claim.language === "fr" ? ` (votre trousse de ${money(feeParts.credit.toFixed(2))} est déduite)` : ` (your ${money(feeParts.credit.toFixed(2))} kit is counted against it)`) : "";
+  const fee = kit ? "" : `${money(feeParts.due.toFixed(2))}${creditNote}`;
+  const net = !kit && claim.compensationAmount && claim.commissionAmount ? money(String(Number(claim.compensationAmount) - feeParts.due)) : "";
   const track = `${appUrl()}/my-claims`;
   const needsReview = claim.eligibilityValidation?.needsReview;
 

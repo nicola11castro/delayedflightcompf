@@ -20,6 +20,8 @@ interface KitStatus {
   unlocked: boolean;
   requiresPayment: boolean;
   priceCents: number;
+  complimentary?: boolean;
+  kitPaidCents?: number;
   paymentsConfigured: boolean;
   letter: { subject: string; body: string } | null;
   airlineContactedAt?: string | null;
@@ -80,7 +82,7 @@ export default function KitPage() {
   const locale = lang === "fr" ? "fr-CA" : "en-CA";
   const fmt = (v?: string | null) => (v ? new Date(v).toLocaleDateString(locale) : "");
   const daysLeft = kit?.airlineDeadlineAt ? Math.ceil((new Date(kit.airlineDeadlineAt).getTime() - Date.now()) / 86400000) : null;
-  const price = kit ? (kit.priceCents > 0 ? `$${(kit.priceCents / 100).toFixed(2)} CAD` : t("choice.kitFree")) : "";
+  const price = kit ? (kit.priceCents > 0 ? `$${Number.isInteger(kit.priceCents / 100) ? kit.priceCents / 100 : (kit.priceCents / 100).toFixed(2)} CAD` : t("choice.kitFree")) : "";
 
   return (
     <div className="min-h-screen bg-background">
@@ -107,10 +109,14 @@ export default function KitPage() {
               <div className="card-soft space-y-3 text-sm">
                 <p>{t("kit.locked")} <strong>{price}</strong></p>
                 <p className="text-sm text-muted-foreground">{t("choice.kitLead")}</p>
+                <p className="text-xs text-muted-foreground">{t("kit.credit", { price })}</p>
                 <Button className="btn-accent" onClick={() => unlock.mutate()} disabled={unlock.isPending}>{unlock.isPending ? t("kit.unlocking") : t("kit.unlock")}</Button>
               </div>
             ) : (
               <>
+                {kit.complimentary && kit.serviceLevel === "kit" && (
+                  <div className="surface p-4 text-sm">{t("kit.onUs", { price })}</div>
+                )}
                 {kit.mandateKept && (
                   <div className="surface p-4 text-sm bg-secondary/10 border-secondary/30">{t("kit.mandateKept")}</div>
                 )}

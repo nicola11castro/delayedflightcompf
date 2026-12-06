@@ -12,7 +12,7 @@ import { BRAND_NAME, SUPPORT_EMAIL, BUSINESS_CITY, BUSINESS_NEQ } from "./brand"
 export type LegalDocType = "terms" | "privacy" | "dataRetention" | "poa" | "emailMarketing";
 export type LegalLang = "en" | "fr";
 
-export const LEGAL_VERSION = "2.0";
+export const LEGAL_VERSION = "2.1";
 export const LEGAL_UPDATED = "2026-12-06";
 export const LEGAL_DOC_TYPES: LegalDocType[] = ["terms", "privacy", "dataRetention", "poa", "emailMarketing"];
 
@@ -80,6 +80,7 @@ function termsFr(): LegalDocument {
         paragraphs: [
           "Le prix de la trousse est affiché en dollars canadiens avant le paiement, taxes applicables en sus lorsqu'elles s'appliquent. Le paiement se fait en ligne par carte, traité par notre fournisseur de paiement; nous ne conservons pas votre numéro de carte. La trousse est livrée immédiatement en ligne.",
           "Si la trousse ne correspond pas à votre situation, écrivez-nous dans les 14 jours suivant l'achat : nous vous remboursons intégralement, à condition que la lettre n'ait pas encore été envoyée à la compagnie. Le remboursement est effectué dans les 15 jours. Ces engagements s'ajoutent à vos droits en matière de contrat à distance prévus par la Loi sur la protection du consommateur (art. 54.1 et suivants), qui demeurent entiers.",
+          "Vous ne payez jamais deux fois : si, après avoir acheté la trousse, vous nous confiez la réclamation (article 5), le prix payé pour la trousse est déduit intégralement de nos honoraires. Si nos honoraires sont inférieurs au prix de la trousse, vous ne nous devez rien de plus; la différence n'est pas remboursée.",
         ],
       },
       {
@@ -177,6 +178,7 @@ function termsEn(): LegalDocument {
         paragraphs: [
           "The kit's price is shown in Canadian dollars before payment, plus applicable taxes where they apply. Payment is made online by card through our payment provider; we do not keep your card number. The kit is delivered immediately online.",
           "If the kit does not fit your situation, write to us within 14 days of purchase: we refund it in full, provided the letter has not yet been sent to the airline. Refunds are issued within 15 days. These commitments are in addition to your rights for distance contracts under the Québec Consumer Protection Act (s. 54.1 and following), which remain intact.",
+          "You never pay twice: if you buy the kit and later hand us the claim (section 5), the price you paid for the kit is deducted in full from our fee. If our fee is lower than the kit price, you owe nothing more; the difference is not refunded.",
         ],
       },
       {

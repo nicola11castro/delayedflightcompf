@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { CLAIM_STATUSES, type Claim, type ClaimEvent } from "@shared/schema";
-import { delayReasons } from "@shared/appr";
+import { delayReasons, applyKitCredit } from "@shared/appr";
 import { ArrowLeft, Mail, FileText, PenTool, CreditCard, AlertTriangle, Send, StickyNote, UserRound } from "lucide-react";
 
 interface TeamMember { id: string; firstName: string | null; lastName: string | null; role: string; open: number }
@@ -100,7 +100,9 @@ export default function AdminClaim() {
           </div>
           <div className="text-sm space-y-1 text-right">
             <div>Compensation <strong>{money(claim.compensationAmount)}</strong></div>
-            <div>Commission <strong>{money(claim.commissionAmount)}</strong></div>
+            {(() => { const f = applyKitCredit(Number(claim.commissionAmount ?? 0), claim.kitPaidCents ?? 0); return (
+              <div>Fee due <strong>{money(f.due.toFixed(2))}</strong>{f.credit > 0 && <span className="text-muted-foreground"> (after {money(f.credit.toFixed(2))} kit credit)</span>}</div>
+            ); })()}
             <div>Submitted {date(claim.createdAt)}</div>
             <label className="flex items-center justify-end gap-2 pt-1">
               <UserRound className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />

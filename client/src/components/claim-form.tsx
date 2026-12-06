@@ -272,6 +272,7 @@ export function ClaimForm() {
                     {submittedClaim.triageResult?.recommendedPath === "kit" && <span className="eyebrow !text-primary">{t("choice.recommended")}</span>}
                     <strong className="block text-base">{t("choice.kitTitle")}</strong>
                     <p className="text-sm text-muted-foreground">{t("choice.kitLead")}</p>
+                    <p className="text-xs text-muted-foreground">{t("choice.kitCredit")}</p>
                     <a href={submittedClaim.kitUrl ?? `/kit/${encodeURIComponent(submittedClaim.claimId)}`} className={submittedClaim.triageResult?.recommendedPath === "kit" ? "btn-primary" : "btn-outline"}>{t("choice.kitButton")}</a>
                   </div>
                   <div className={`rounded-2xl border p-5 space-y-3 bg-card ${submittedClaim.triageResult?.recommendedPath === "managed" ? "border-primary ring-2 ring-primary/20" : "border-border"}`}>

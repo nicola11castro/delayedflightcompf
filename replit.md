@@ -216,3 +216,7 @@ Preferred communication style: Simple, everyday language.
 - Route-level code splitting; Windows 98 leftovers (Clippy, loader) deleted; consent demo is dev-only.
 - Tests moved into tests/ (API suite, axe sweep over 44 pages, journey, visual) with npm scripts; GitHub Actions CI runs typecheck, build and the API suite. See docs/experience-2026-12-06.
 
+## 2026-12-06 — Pricing: $29 kit, full credit against the fee
+- Kit defaults to $29 (`KIT_PRICE_CENTS`); a kit fee paid counts in full against the 15% managed fee (shared `applyKitCredit`, `kit_paid_cents` column, Stripe webhook stores the amount). Shown on pricing, choice step, kit page, tracker, emails, admin page and in the invoice amount; terms v2.1 section 4.
+- While Stripe is not configured the kit is delivered free with a note. Unit tests (`npm run test:unit`) added to CI.
+

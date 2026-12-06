@@ -107,6 +107,8 @@ export const claims = pgTable("claims", {
   // Service level: "managed" (we handle it under mandate) or "kit" (self-serve kit)
   serviceLevel: text("service_level").default("managed"),
   kitPaidAt: timestamp("kit_paid_at"),
+  /** what the passenger actually paid for the kit (cents); credited in full against the managed fee */
+  kitPaidCents: integer("kit_paid_cents"),
   kitStripeSessionId: varchar("kit_stripe_session_id", { length: 120 }),
   kitDeadlineReminderAt: timestamp("kit_deadline_reminder_at"),
   // Escalation path after an airline refusal: cta | small_claims
@@ -240,6 +242,7 @@ export const insertClaimSchema = createInsertSchema(claims).omit({
   triage: true,
   triageTier: true,
   kitPaidAt: true,
+  kitPaidCents: true,
   kitStripeSessionId: true,
   kitDeadlineReminderAt: true,
   escalationPath: true,

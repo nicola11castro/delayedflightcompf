@@ -3,6 +3,7 @@
  * Set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET; both optional.
  */
 import { createHmac, timingSafeEqual } from "crypto";
+import { applyKitCredit } from "@shared/appr";
 import type { Claim } from "@shared/schema";
 import { BRAND_NAME } from "@shared/brand";
 import { appUrl } from "../config";
@@ -13,7 +14,7 @@ const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 export const isStripeConfigured = () => Boolean(secretKey);
 
 export async function createCommissionCheckout(claim: Claim): Promise<{ id: string; url: string }> {
-  const commission = Number(claim.commissionAmount ?? 0);
+  const commission = applyKitCredit(Number(claim.commissionAmount ?? 0), claim.kitPaidCents ?? 0).due;
   if (!(commission > 0)) throw new Error("Claim has no commission amount");
   const fr = claim.language === "fr";
   return createCheckout({

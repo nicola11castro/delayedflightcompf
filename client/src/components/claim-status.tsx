@@ -22,6 +22,7 @@ export interface PublicClaimView {
   poaSigned: boolean;
   compensationAmount: string | null;
   commissionAmount: string | null;
+  kitCredit: string | null;
   createdAt: string | null;
   handledBy: string | null;
   timeline: Timeline;
@@ -119,7 +120,7 @@ export function ClaimStatus() {
                         {claim.serviceLevel === "kit" || commission === 0 ? (
                           <><dt className="text-muted-foreground">{t("status.yourShare")}</dt><dd className="font-semibold text-secondary">{t("status.kitKeep")}</dd></>
                         ) : (
-                          <><dt className="text-muted-foreground">{t("status.youReceive")}</dt><dd className="font-semibold text-secondary">{money(compensation - commission)} <span className="font-normal text-muted-foreground">({t("status.afterFee", { fee: money(commission) })})</span></dd></>
+                          <><dt className="text-muted-foreground">{t("status.youReceive")}</dt><dd className="font-semibold text-secondary">{money(compensation - commission)} <span className="font-normal text-muted-foreground">({t("status.afterFee", { fee: money(commission) })}{claim.kitCredit ? `; ${t("status.kitCredit", { credit: money(Number(claim.kitCredit)) })}` : ""})</span></dd></>
                         )}
                       </div>
                     )}

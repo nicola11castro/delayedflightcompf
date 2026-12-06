@@ -13,7 +13,8 @@
     "test:api": "node tests/api-workflows.mjs",
     "test:a11y": "node tests/browser/a11y.mjs",
     "test:journey": "node tests/browser/journey.mjs",
-    "test:visual": "node tests/browser/visual.mjs"
+    "test:visual": "node tests/browser/visual.mjs",
+    "test:unit": "node --import tsx --test tests/unit/*.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
