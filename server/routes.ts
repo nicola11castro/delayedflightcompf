@@ -9,7 +9,7 @@ import { storage } from "./storage";
 import { insertClaimSchema, CLAIM_STATUSES, USER_ROLES, type Claim } from "@shared/schema";
 import { estimateCompensation, getReasonStatus, isDelayBand, bandsForIssue, ISSUE_TYPES, type CompensationEstimate } from "@shared/appr";
 import { verifyEmailSignature, verifyClaimToken, signPoaUrl, kitUrl, pricingConfig, appUrl } from "./config";
-import { renderKitPdf, kitFileName, demandLetter } from "./services/kit";
+import { renderKitPdf, kitFileName, demandLetter, rebuttalLetter, isRebuttalKind } from "./services/kit";
 import { renderSmallClaimsPdf, smallClaimsFileName } from "./services/small-claims";
 import { runReminders } from "./services/reminders";
 import { flightKeyFor } from "@shared/schema";
@@ -18,6 +18,22 @@ import { claimLimiter, lookupLimiter } from "./security";
 import { publicClaimView } from "./public-claim";
 import { LEGAL_VERSION } from "@shared/legal";
 import { getAirlineByFlightNumber, applyKitCredit } from "@shared/appr";
+
+/**
+ * Where a claim letter is emailed. AIRLINE_CLAIMS_EMAILS is a JSON map keyed by
+ * IATA code ({"AC":"...","WS":"..."}); AIRLINE_CLAIMS_EMAIL is the fallback for
+ * carriers not in the map (both optional).
+ */
+function airlineClaimsEmail(flightNumber: string): string | undefined {
+  const code = getAirlineByFlightNumber(flightNumber)?.code;
+  try {
+    const map = JSON.parse(process.env.AIRLINE_CLAIMS_EMAILS || "{}") as Record<string, string>;
+    if (code && typeof map[code] === "string" && map[code].includes("@")) return map[code];
+  } catch {
+    console.warn("AIRLINE_CLAIMS_EMAILS is not valid JSON; using AIRLINE_CLAIMS_EMAIL");
+  }
+  return process.env.AIRLINE_CLAIMS_EMAIL || undefined;
+}
 import { sendStageEmail } from "./services/claim-emails";
 import { renderPoaPdf, storePoaPdf, poaFileName, POA_VERSION } from "./services/poa";
 import { createCommissionCheckout, createKitCheckout, isStripeConfigured, verifyStripeSignature } from "./services/stripe";
@@ -685,7 +701,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!claim) {
         return res.status(404).json({ message: "Claim not found" });
       }
-      const to = process.env.AIRLINE_CLAIMS_EMAIL;
+      const to = airlineClaimsEmail(claim.flightNumber);
       let emailed = false;
       if (to && emailService.isConfigured()) {
         emailed = await emailService.sendAirlineClaimLetter(to, claim);
@@ -712,7 +728,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         message: emailed
           ? `Claim letter sent to ${to}; airline deadline set`
-          : `Airline deadline recorded. ${to ? "Email is not configured, send the letter manually." : "Set AIRLINE_CLAIMS_EMAIL to email letters automatically."}`,
+          : `Airline deadline recorded. ${to ? "Email is not configured, send the letter manually." : "Set AIRLINE_CLAIMS_EMAILS (per carrier) or AIRLINE_CLAIMS_EMAIL to email letters automatically."}`,
         emailed,
         claim: updated,
       });
@@ -1214,6 +1230,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       kitPaidCents: claim.kitPaidCents ?? 0,
       paymentsConfigured: isStripeConfigured(),
       letter: unlocked ? demandLetter(claim) : null,
+      airlineName: getAirlineByFlightNumber(claim.flightNumber)?.name ?? null,
+      airlineClaimsUrl: getAirlineByFlightNumber(claim.flightNumber)?.claimsUrl ?? null,
       airlineContactedAt: claim.airlineContactedAt,
       airlineDeadlineAt: claim.airlineDeadlineAt,
       airlineRefusedAt: claim.airlineRefusedAt,
@@ -1334,6 +1352,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Small claims PDF error:", error);
       res.status(500).json({ message: "Failed to generate the file" });
+    }
+  });
+
+  // Reply to an airline refusal (passenger link or signed-in owner/team). ?kind=safety|weather|knock_on|crew|voucher|silence|other
+  app.get("/api/claims/:claimId/rebuttal", async (req, res) => {
+    try {
+      const { claim, allowed } = await loadClaimForPassenger(req);
+      if (!claim) return res.status(404).json({ message: "Claim not found" });
+      if (!allowed) return res.status(403).json({ message: "This link is not valid for this claim" });
+      const kind = typeof req.query.kind === "string" && isRebuttalKind(req.query.kind) ? req.query.kind : "other";
+      res.json({ kind, ...rebuttalLetter(claim, kind) });
+    } catch (error) {
+      console.error("Rebuttal letter error:", error);
+      res.status(500).json({ message: "Failed to prepare the reply" });
     }
   });
 

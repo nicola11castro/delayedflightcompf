@@ -27,7 +27,7 @@ truncate claims, claim_events, consent_records, auth_tokens, sessions, users, fl
 | Command | What it covers | Needs |
 | --- | --- | --- |
 | `npm run test:unit` | Pure-function checks on the shared rules (fee after kit credit) | nothing, no server |
-| `SERVER_LOG=server.log npm run test:api` | 43 API checks: FR/EN claims, triage amounts and gates, one-year limit, kit and mandate tokens, PDFs, register / reset password / login, admin setup, status changes, reminders, public tracker privacy | the server log (reads the reset link from it) |
+| `SERVER_LOG=server.log npm run test:api` | 48 API checks: rebuttal letters, airline claim page, FR/EN claims, triage amounts and gates, one-year limit, kit and mandate tokens, PDFs, register / reset password / login, admin setup, status changes, reminders, public tracker privacy | the server log (reads the reset link from it) |
 | `npm run test:a11y` | axe-core WCAG 2.1 AA on every page: public pages in EN and FR, tracker with a result, claim form step 2, kit and mandate pages, passenger account, team dashboard and claim page | Chromium |
 | `OUT=./shots npm run test:journey` | Passenger and team journeys end to end with a screenshot per step, findings in `shots/findings.txt` | Chromium, clean database |
 | `OUT=./shots npm run test:visual` | Light/dark, EN/FR, desktop/mobile screenshots of the public pages, legal pages and the tracker | Chromium |

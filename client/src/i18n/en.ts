@@ -831,6 +831,18 @@ By checking the box, you consent to receive marketing emails.`,
   "kit.credit": "Later want us to handle it? The {price} counts in full against our fee: you never pay twice.",
   "kit.onUs": "Card payment is not open yet, so this {price} kit is on us.",
   "status.kitCredit": "your {credit} kit is counted against it",
+  "kit.claimPage": "Open {airline}'s official claim page",
+  "kit.rebuttalTitle": "First, answer the airline",
+  "kit.rebuttalText": "Most refusals are form letters. A short reply that quotes the rules and asks for proof gets many files paid without going further. Pick what the airline said and copy the reply.",
+  "kit.rebuttalWhat": "What did the airline say?",
+  "kit.rebuttalSafety": "It was a safety or maintenance issue",
+  "kit.rebuttalWeather": "Weather or something outside their control",
+  "kit.rebuttalKnockOn": "An earlier flight caused the delay",
+  "kit.rebuttalCrew": "Not enough crew",
+  "kit.rebuttalVoucher": "They offered a voucher or credit instead of money",
+  "kit.rebuttalSilence": "They never answered",
+  "kit.rebuttalOther": "Something else or no real explanation",
+  "kit.rebuttalCopy": "Copy the reply",
 } as const;
 
 export type TranslationKey = keyof typeof en;

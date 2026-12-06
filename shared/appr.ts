@@ -102,6 +102,8 @@ export interface Airline {
   code?: string;
   category: CarrierSize;
   compensation: AirlineCompensation;
+  /** Official page where the carrier takes APPR compensation claims (only when verified). */
+  claimsUrl?: string;
 }
 
 const largeAirlineCompensation: AirlineCompensation = { short: 400, medium: 700, long: 1000 };
@@ -109,10 +111,10 @@ const smallAirlineCompensation: AirlineCompensation = { short: 125, medium: 250,
 
 export const airlines: Airline[] = [
   // Large carriers
-  { name: "Air Canada", code: "AC", category: "large", compensation: largeAirlineCompensation },
+  { name: "Air Canada", code: "AC", category: "large", compensation: largeAirlineCompensation, claimsUrl: "https://www.aircanada.com/customerrelations" },
   { name: "Air Canada Express", code: "QK", category: "large", compensation: largeAirlineCompensation },
   { name: "Air Canada Rouge", code: "RV", category: "large", compensation: largeAirlineCompensation },
-  { name: "WestJet", code: "WS", category: "large", compensation: largeAirlineCompensation },
+  { name: "WestJet", code: "WS", category: "large", compensation: largeAirlineCompensation, claimsUrl: "https://www.westjet.com/en-ca/interruptions/compensation-claims" },
   { name: "WestJet Encore", code: "WR", category: "large", compensation: largeAirlineCompensation },
   { name: "American Airlines", code: "AA", category: "large", compensation: largeAirlineCompensation },
   { name: "United Airlines", code: "UA", category: "large", compensation: largeAirlineCompensation },

@@ -110,6 +110,14 @@ r = await anon.req("GET", kitPath.replace("/kit", "/kit.pdf"));
 check("Kit PDF downloads", r.status === 200 && Buffer.isBuffer(r.data) && r.data.slice(0, 4).toString() === "%PDF", `status ${r.status} ${Buffer.isBuffer(r.data) ? r.data.length + " bytes" : ""}`);
 r = await anon.req("POST", kitPath.replace("/kit", "/kit/progress"), { step: "refused", date: daysAgo(0) });
 check("Kit progress: airline refused", r.status === 200, `status ${r.status}`);
+r = await anon.req("GET", kitPath.replace("/kit", "/rebuttal") + "&kind=safety");
+check("Rebuttal letter (safety) with token, in the claim's language", r.status === 200 && r.data?.kind === "safety" && /2019-150/.test(r.data?.body ?? "") && /Réponse à votre refus/.test(r.data?.subject ?? ""), `status ${r.status} ${JSON.stringify(r.data).slice(0, 80)}`);
+r = await anon.req("GET", kitPath.replace("/kit", "/rebuttal") + "&kind=nonsense");
+check("Rebuttal letter: unknown kind falls back to 'other'", r.status === 200 && r.data?.kind === "other", `status ${r.status} kind=${r.data?.kind}`);
+r = await anon.req("GET", kitPath.split("?")[0].replace("/kit", "/rebuttal"));
+check("Rebuttal letter without token refused", r.status === 403, `status ${r.status}`);
+r = await anon.req("GET", kitPath + "&_=1");
+check("Kit status carries the airline's official claim page", r.status === 200 && typeof r.data?.airlineClaimsUrl === "string" && r.data.airlineClaimsUrl.startsWith("https://"), `url=${r.data?.airlineClaimsUrl}`);
 r = await anon.req("GET", kitPath.replace("/kit", "/small-claims.pdf"));
 check("Small-claims PDF downloads", r.status === 200 && Buffer.isBuffer(r.data) && r.data.slice(0, 4).toString() === "%PDF", `status ${r.status} ${Buffer.isBuffer(r.data) ? r.data.length + " bytes" : ""}`);
 

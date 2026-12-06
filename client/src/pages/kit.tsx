@@ -24,6 +24,8 @@ interface KitStatus {
   kitPaidCents?: number;
   paymentsConfigured: boolean;
   letter: { subject: string; body: string } | null;
+  airlineName?: string | null;
+  airlineClaimsUrl?: string | null;
   airlineContactedAt?: string | null;
   airlineDeadlineAt?: string | null;
   airlineRefusedAt?: string | null;
@@ -45,9 +47,13 @@ export default function KitPage() {
   const token = new URLSearchParams(window.location.search).get("token") ?? "";
   const tq = token ? `?token=${encodeURIComponent(token)}` : "";
   const [sentDate, setSentDate] = useState(new Date().toISOString().slice(0, 10));
+  const [rebuttalKind, setRebuttalKind] = useState<"safety" | "weather" | "knock_on" | "crew" | "voucher" | "silence" | "other">("safety");
 
   const key = [`/api/claims/${encodeURIComponent(claimId)}/kit${tq}`];
   const { data: kit, isLoading, error } = useQuery<KitStatus>({ queryKey: key, enabled: !!claimId });
+  const rebuttalKey = [`/api/claims/${encodeURIComponent(claimId)}/rebuttal${tq}${tq ? "&" : "?"}kind=${rebuttalKind}`];
+  const showRebuttal = !!kit && (!!kit.airlineRefusedAt || (!!kit.airlineDeadlineAt && new Date(kit.airlineDeadlineAt).getTime() < Date.now()));
+  const { data: rebuttal } = useQuery<{ kind: string; subject: string; body: string }>({ queryKey: rebuttalKey, enabled: !!claimId && showRebuttal });
 
   useEffect(() => {
     const paid = new URLSearchParams(window.location.search).get("paid");
@@ -138,6 +144,9 @@ export default function KitPage() {
                   <section className="card-soft space-y-2 text-sm">
                     <h2 className="font-bold flex items-center gap-2"><Send className="h-4 w-4" />{t("kit.step2")}</h2>
                     <p className="text-sm text-muted-foreground">{t("kit.letterHelp")}</p>
+                    {kit.airlineClaimsUrl && (
+                      <a href={kit.airlineClaimsUrl} target="_blank" rel="noreferrer" className="underline text-sm inline-flex items-center gap-1">{t("kit.claimPage").replace("{airline}", kit.airlineName ?? "")} <ExternalLink className="h-3 w-3" /></a>
+                    )}
                     <div className="surface p-3 text-sm whitespace-pre-wrap font-mono max-h-72 overflow-auto" tabIndex={0} role="region" aria-label={t("kit.step2")}><strong>{kit.letter.subject}</strong>{"\n\n"}{kit.letter.body}</div>
                     <div className="flex flex-wrap gap-2 items-end">
                       <Button size="sm" variant="outline" className="btn-soft text-sm" onClick={() => { navigator.clipboard.writeText(`${kit.letter!.subject}\n\n${kit.letter!.body}`); toast({ title: t("kit.copied") }); }}>
@@ -176,6 +185,28 @@ export default function KitPage() {
                 {(kit.airlineRefusedAt || (daysLeft !== null && daysLeft < 0)) && (
                   <section className="card-soft space-y-3 text-sm">
                     <h2 className="font-bold">{t("kit.step4")}</h2>
+                    <div className="surface p-3 space-y-2">
+                      <strong>{t("kit.rebuttalTitle")}</strong>
+                      <p className="text-sm">{t("kit.rebuttalText")}</p>
+                      <label className="text-sm flex flex-col gap-1">
+                        <span>{t("kit.rebuttalWhat")}</span>
+                        <select className="input-soft text-sm" value={rebuttalKind} onChange={(e) => setRebuttalKind(e.target.value as typeof rebuttalKind)}>
+                          <option value="safety">{t("kit.rebuttalSafety")}</option>
+                          <option value="weather">{t("kit.rebuttalWeather")}</option>
+                          <option value="knock_on">{t("kit.rebuttalKnockOn")}</option>
+                          <option value="crew">{t("kit.rebuttalCrew")}</option>
+                          <option value="voucher">{t("kit.rebuttalVoucher")}</option>
+                          <option value="silence">{t("kit.rebuttalSilence")}</option>
+                          <option value="other">{t("kit.rebuttalOther")}</option>
+                        </select>
+                      </label>
+                      {rebuttal && (
+                        <>
+                          <div className="surface p-3 text-sm whitespace-pre-wrap max-h-72 overflow-auto bg-background" tabIndex={0} role="region" aria-label={t("kit.rebuttalTitle")}>{rebuttal.body}</div>
+                          <Button size="sm" className="btn-soft text-sm" onClick={() => { navigator.clipboard.writeText(`${rebuttal.subject}\n\n${rebuttal.body}`); toast({ title: t("kit.copied") }); }}><Copy className="h-3 w-3 mr-1" />{t("kit.rebuttalCopy")}</Button>
+                        </>
+                      )}
+                    </div>
                     <div className="surface p-3 space-y-1">
                       <strong>{t("kit.optionCta")}</strong>
                       <p className="text-sm">{t("kit.optionCtaText")}</p>
@@ -185,7 +216,7 @@ export default function KitPage() {
                       <strong className="flex items-center gap-2"><Scale className="h-4 w-4" />{t("kit.optionCourt")}</strong>
                       <p className="text-sm">{t("kit.optionCourtText")}</p>
                       <a href={`/api/claims/${encodeURIComponent(claimId)}/small-claims.pdf${tq}`} target="_blank" rel="noreferrer">
-                        <Button size="sm" className="btn-accent text-sm"><Download className="h-3 w-3 mr-1" />{t("kit.optionCourtButton")}</Button>
+                        <Button size="sm" className="btn-accent text-sm h-auto whitespace-normal text-left"><Download className="h-3 w-3 mr-1 shrink-0" />{t("kit.optionCourtButton")}</Button>
                       </a>
                     </div>
                     {!kit.poaSigned && kit.poaSignUrl && (

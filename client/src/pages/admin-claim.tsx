@@ -39,6 +39,7 @@ export default function AdminClaim() {
   const [ctaRef, setCtaRef] = useState("");
   const [escalationPath, setEscalationPath] = useState<"cta" | "small_claims">("small_claims");
   const [refusalReason, setRefusalReason] = useState("");
+  const [rebuttalKind, setRebuttalKind] = useState("safety");
   const [fc, setFc] = useState<{ cause: string; causeStatus: string; notes: string } | null>(null);
 
   const key = [`/api/admin/claims/${id}`];
@@ -152,6 +153,24 @@ export default function AdminClaim() {
                       <Button size="sm" variant="destructive" className="btn-soft text-xs" onClick={() => escalate.mutate()} disabled={escalate.isPending || (escalationPath === "cta" ? !!claim.ctaFiledAt : !!claim.smallClaimsFiledAt)}>Record filing</Button>
                     </div>
                     <a href={`/api/claims/${encodeURIComponent(claim.claimId)}/small-claims.pdf`} target="_blank" rel="noreferrer" className="underline text-xs">Generate small-claims file (PDF)</a>
+                    <div className="flex gap-2 items-center">
+                      <select className="input-soft text-xs" aria-label="Airline's refusal reason" value={rebuttalKind} onChange={(e) => setRebuttalKind(e.target.value)}>
+                        <option value="safety">Refusal: safety / maintenance</option>
+                        <option value="weather">Refusal: weather / outside control</option>
+                        <option value="knock_on">Refusal: earlier flight (knock-on)</option>
+                        <option value="crew">Refusal: crew shortage</option>
+                        <option value="voucher">Offered a voucher</option>
+                        <option value="silence">No answer in 30 days</option>
+                        <option value="other">Other / no real reason</option>
+                      </select>
+                      <Button size="sm" variant="outline" className="btn-soft text-xs" onClick={async () => {
+                        const r = await fetch(`/api/claims/${encodeURIComponent(claim.claimId)}/rebuttal?kind=${rebuttalKind}`, { credentials: "include" });
+                        const d = await r.json();
+                        if (!r.ok) { toast({ title: d.message ?? "Failed", variant: "destructive" }); return; }
+                        await navigator.clipboard.writeText(`${d.subject}\n\n${d.body}`);
+                        toast({ title: "Rebuttal letter copied (in the passenger's language)" });
+                      }}>Copy rebuttal letter</Button>
+                    </div>
                   </div>
                 )}
               </div>

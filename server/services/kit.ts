@@ -51,7 +51,9 @@ Je, ${claim.passengerName}, étais passager du vol ${claim.flightNumber} du ${cl
 ${denied ? `On m'a refusé l'embarquement et je suis arrivé à destination avec un retard de ${claim.delayDuration} heures.` : `Ce vol a été ${claim.issueType === "cancelled" ? "annulé" : "retardé"} et je suis arrivé à ma destination finale avec un retard de ${claim.delayDuration} heures.`}
 ${reasonLabel ? `La raison communiquée par la compagnie était : ${reasonLabel}.` : "Aucune raison ne m'a été communiquée, contrairement à l'article 13 du Règlement."}
 
-Cette perturbation est attribuable au transporteur et n'était pas nécessaire par souci de sécurité. En vertu de l'article ${section} du Règlement, je demande le versement d'une indemnité de ${amount}, par virement ou chèque, et non sous forme de crédit-voyage.
+Cette perturbation est attribuable au transporteur et n'était pas nécessaire par souci de sécurité. Il appartient au transporteur de prouver le contraire (Cour d'appel fédérale, WestJet c. Lareau, 2025 CAF 149, qui confirme qu'une pénurie d'équipage est attribuable au transporteur). Les décisions d'exploitation, les problèmes d'équipage et l'entretien courant ne sont pas des exceptions au Règlement. Si vous invoquez une raison hors de votre contrôle ou liée à la sécurité, veuillez me transmettre, dans votre réponse, la raison précise et les documents qui l'appuient, y compris la cause du vol précédent si le retard s'est propagé d'un autre vol, et les mesures que vous aviez prises pour en limiter les effets.
+
+En vertu de l'article ${section} du Règlement, je demande le versement d'une indemnité de ${amount}, par virement ou chèque, et non sous forme de crédit-voyage. Un crédit ou un bon ne peut être imposé sans mon consentement écrit.
 
 Conformément à l'article ${denied ? "20" : "19(4)"} du Règlement, vous disposez de 30 jours pour répondre à la présente, soit pour verser l'indemnité, soit pour m'expliquer par écrit pourquoi elle ne serait pas due. À défaut, je porterai la réclamation devant l'Office des transports du Canada et/ou la Division des petites créances de la Cour du Québec, et je demanderai les frais.
 
@@ -78,11 +80,102 @@ I, ${claim.passengerName}, was a passenger on flight ${claim.flightNumber} on ${
 ${denied ? `I was denied boarding and arrived at my destination ${claim.delayDuration} hours late.` : `The flight was ${claim.issueType === "cancelled" ? "cancelled" : "delayed"} and I arrived at my final destination ${claim.delayDuration} hours late.`}
 ${reasonLabel ? `The reason the airline gave was: ${reasonLabel}.` : "No reason was communicated to me, contrary to section 13 of the Regulations."}
 
-This disruption was within the carrier's control and was not required for safety purposes. Under section ${section} of the Regulations I request payment of ${amount} in compensation, by bank transfer or cheque, not as a travel credit.
+This disruption was within the carrier's control and was not required for safety purposes. The burden of proving otherwise rests with the carrier (Federal Court of Appeal, WestJet v. Lareau, 2025 FCA 149, which confirms that a crew shortage is within the carrier's control). Operational decisions, crew problems and routine maintenance are not exceptions under the Regulations. If you rely on a reason outside your control or related to safety, please include in your response the specific reason and the records that support it, including the cause of the earlier flight where the delay was carried over from another flight, and the steps you took to limit its effects.
+
+Under section ${section} of the Regulations I request payment of ${amount} in compensation, by bank transfer or cheque, not as a travel credit. A credit or voucher cannot be imposed without my written consent.
 
 Under section ${denied ? "20" : "19(4)"} of the Regulations you have 30 days to respond to this request, either by paying the compensation or by explaining in writing why it is not owed. Failing that, I will bring this claim before the Canadian Transportation Agency and/or the Small Claims Division of the Court of Québec, and will seek costs.
 
 Attachments: boarding pass, proof of delay, correspondence.
+
+Sincerely,
+
+${claim.passengerName}
+${claim.email}
+Reference: ${claim.claimId}`,
+  };
+}
+
+export const REBUTTAL_KINDS = ["safety", "weather", "knock_on", "crew", "voucher", "silence", "other"] as const;
+export type RebuttalKind = (typeof REBUTTAL_KINDS)[number];
+export function isRebuttalKind(v: string): v is RebuttalKind {
+  return (REBUTTAL_KINDS as readonly string[]).includes(v);
+}
+
+/**
+ * Reply to the airline's refusal. One letter per common refusal: "safety",
+ * "weather / outside our control", knock-on delay from an earlier flight, crew
+ * shortage, a voucher instead of money, or no answer at all. Written for the
+ * passenger to send; the team uses the same text under a mandate.
+ */
+export function rebuttalLetter(claim: Claim, kind: RebuttalKind): { subject: string; body: string } {
+  const fr = claim.language === "fr";
+  const airline = getAirlineByFlightNumber(claim.flightNumber)?.name ?? (fr ? "la compagnie aérienne" : "the airline");
+  const today = isoDate(new Date());
+  const denied = claim.issueType === "denied-boarding";
+  const section = denied ? "20" : "19";
+  const party = claim.partySize && claim.partySize > 1 ? claim.partySize : 1;
+  const total = claim.compensationAmount ? money(String(Number(claim.compensationAmount) * party), fr) : money(null, fr);
+  const sentOn = claim.airlineContactedAt ? isoDate(new Date(claim.airlineContactedAt)) : null;
+
+  const argFr: Record<RebuttalKind, string> = {
+    safety: `Vous invoquez une raison de sécurité. Le Règlement n'exempte le transporteur que si la perturbation était « nécessaire par souci de sécurité », ce qui exclut l'entretien courant ou planifié (art. 1(1) et 11(1)). Un problème mécanique découvert avant le vol relève de l'entretien du transporteur, qui en a le contrôle. L'Office des transports du Canada a rappelé que le transporteur doit démontrer, documents à l'appui, en quoi la sécurité l'exigeait. Je vous demande donc de me transmettre le rapport technique, le numéro d'immatriculation de l'appareil, la nature exacte de la défaillance et la date à laquelle elle a été constatée. À défaut, l'exception n'est pas établie et l'indemnité est due.`,
+    weather: `Vous invoquez les conditions météorologiques ou une cause hors de votre contrôle. Le Règlement exige que la perturbation de mon vol soit elle-même attribuable à cette cause. Je vous demande de préciser l'heure et le lieu de l'événement invoqué, ainsi que la preuve que d'autres vols au même aéroport ont été touchés au même moment. Si d'autres transporteurs ont opéré normalement, ou si la cause réelle est une décision d'exploitation (réaffectation d'appareil, disponibilité de l'équipage), la perturbation est attribuable au transporteur (WestJet c. Lareau, 2025 CAF 149).`,
+    knock_on: `Vous attribuez la perturbation à un vol précédent. Un retard en cascade n'est exempté que si la cause initiale était elle-même hors de votre contrôle ou nécessaire par souci de sécurité, et que vous avez pris toutes les mesures raisonnables pour en limiter les effets (art. 10(2)). Je vous demande la cause documentée du vol précédent et les mesures prises (appareil ou équipage de réserve, réacheminement). Une réaffectation d'appareil ou un choix d'horaire est une décision d'exploitation du transporteur.`,
+    crew: `Vous invoquez un manque d'équipage. La Cour d'appel fédérale a confirmé qu'une pénurie d'équipage est attribuable au transporteur (WestJet c. Lareau, 2025 CAF 149) : la planification des équipages, les limites de temps de service et les réserves relèvent de votre contrôle. L'indemnité est donc due.`,
+    voucher: `Vous m'offrez un crédit-voyage ou un bon. L'article 19(3) du Règlement prévoit que l'indemnité est versée en argent, sauf si le passager accepte par écrit une autre forme après en avoir été informé de la valeur. Je n'accepte pas de crédit. Je vous demande le versement de ${total} par virement ou chèque.`,
+    silence: `Ma demande vous a été transmise${sentOn ? ` le ${sentOn}` : ""} et le délai de 30 jours prévu à l'article ${denied ? "20" : "19(4)"} du Règlement est écoulé sans réponse. Ce silence est en lui-même un manquement au Règlement. Je vous accorde 10 jours pour verser l'indemnité, après quoi je déposerai ma réclamation sans autre avis.`,
+    other: `Votre réponse ne m'explique pas, documents à l'appui, en quoi la perturbation était hors de votre contrôle ou nécessaire par souci de sécurité. Le fardeau de cette preuve repose sur le transporteur (WestJet c. Lareau, 2025 CAF 149). Je vous demande la raison précise et les pièces qui l'appuient.`,
+  };
+  const argEn: Record<RebuttalKind, string> = {
+    safety: `You rely on a safety reason. The Regulations only exempt the carrier where the disruption was "required for safety purposes", which excludes scheduled or routine maintenance (ss. 1(1) and 11(1)). A mechanical problem found before departure is part of the carrier's own maintenance, which is within its control. The Canadian Transportation Agency has held that the carrier must show, with records, how safety required the disruption. I therefore ask you to provide the technical log entry, the aircraft registration, the exact nature of the fault and the date it was found. Without that, the exception is not established and the compensation is owed.`,
+    weather: `You rely on weather or on a cause outside your control. The Regulations require that the disruption of my flight itself be attributable to that cause. Please state the time and place of the event you rely on, and provide evidence that other flights at the same airport were affected at the same time. If other carriers operated normally, or if the real cause was an operational decision (aircraft reassignment, crew availability), the disruption is within the carrier's control (WestJet v. Lareau, 2025 FCA 149).`,
+    knock_on: `You attribute the disruption to an earlier flight. A knock-on delay is only exempt where the original cause was itself outside your control or required for safety, and you took all reasonable measures to limit its effects (s. 10(2)). Please provide the documented cause of the earlier flight and the measures taken (spare aircraft or crew, rerouting). Reassigning an aircraft or choosing a schedule is the carrier's own operational decision.`,
+    crew: `You rely on a crew shortage. The Federal Court of Appeal has confirmed that a crew shortage is within the carrier's control (WestJet v. Lareau, 2025 FCA 149): crew scheduling, duty-time limits and reserves are yours to manage. The compensation is therefore owed.`,
+    voucher: `You offer a travel credit or voucher. Section 19(3) of the Regulations provides that compensation is paid in money unless the passenger, informed of its value, agrees in writing to another form. I do not accept a credit. I ask for payment of ${total} by bank transfer or cheque.`,
+    silence: `My claim was sent to you${sentOn ? ` on ${sentOn}` : ""} and the 30-day period under section ${denied ? "20" : "19(4)"} of the Regulations has passed without a response. That silence is itself a breach of the Regulations. I am giving you 10 days to pay the compensation, after which I will file my claim without further notice.`,
+    other: `Your response does not show, with records, how the disruption was outside your control or required for safety. The burden of that proof rests with the carrier (WestJet v. Lareau, 2025 FCA 149). Please provide the specific reason and the documents that support it.`,
+  };
+
+  if (fr) {
+    return {
+      subject: `Réponse à votre refus – RPPA – vol ${claim.flightNumber} du ${claim.flightDate} – réf. ${claim.claimId}`,
+      body: `${today}
+
+À : ${airline}, Service des relations avec la clientèle
+
+Objet : Réponse à votre refus – Règlement sur la protection des passagers aériens (DORS/2019-150), article ${section}
+
+Madame, Monsieur,
+
+J'ai pris connaissance de votre réponse à ma demande d'indemnisation pour le vol ${claim.flightNumber} du ${claim.flightDate} (${claim.departureAirport} → ${claim.arrivalAirport}). Je la conteste.
+
+${argFr[kind]}
+
+Je maintiens ma demande d'indemnité de ${total} en vertu de l'article ${section} du Règlement. Sans paiement ou sans les documents demandés dans les 10 jours, je déposerai ma réclamation à la Division des petites créances de la Cour du Québec, où le transporteur devra faire cette preuve, et je demanderai les intérêts et les frais. Je me réserve aussi le droit de déposer une plainte à l'Office des transports du Canada.
+
+Veuillez agréer mes salutations distinguées,
+
+${claim.passengerName}
+${claim.email}
+Référence : ${claim.claimId}`,
+    };
+  }
+  return {
+    subject: `Reply to your refusal – APPR – flight ${claim.flightNumber} on ${claim.flightDate} – ref. ${claim.claimId}`,
+    body: `${today}
+
+To: ${airline}, Customer Relations
+
+Re: Reply to your refusal – Air Passenger Protection Regulations (SOR/2019-150), section ${section}
+
+Dear Sir or Madam,
+
+I have received your response to my compensation claim for flight ${claim.flightNumber} on ${claim.flightDate} (${claim.departureAirport} → ${claim.arrivalAirport}). I dispute it.
+
+${argEn[kind]}
+
+I maintain my claim for ${total} under section ${section} of the Regulations. Without payment, or the documents requested, within 10 days, I will file my claim with the Small Claims Division of the Court of Québec, where the carrier will have to make that proof, and I will seek interest and costs. I also reserve the right to file a complaint with the Canadian Transportation Agency.
 
 Sincerely,
 

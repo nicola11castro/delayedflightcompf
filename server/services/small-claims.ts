@@ -28,8 +28,8 @@ export async function renderSmallClaimsPdf(claim: Claim, events: ClaimEvent[]): 
   doc.text(`${BRAND_NAME} · ${fr ? "Préparé pour" : "Prepared for"} ${claim.passengerName} · ${claim.claimId}`, { size: 9, color: [0.3, 0.3, 0.3] });
   doc.text(
     fr
-      ? "Ce dossier vous aide à déposer et présenter vous-même votre demande à la Cour du Québec (petites créances, maximum 15 000 $). Les avocats n'y plaident pas. Vérifiez les formulaires officiels sur justice.gouv.qc.ca; les frais de dépôt dépendent du montant réclamé."
-      : "This file helps you file and present your own claim at the Court of Québec (small claims, maximum $15,000). Lawyers do not plead there. Check the official forms at justice.gouv.qc.ca; filing fees depend on the amount claimed.",
+      ? "Ce dossier vous aide à déposer et présenter vous-même votre demande à la Cour du Québec (petites créances, maximum 15 000 $). Les parties se représentent elles-mêmes : les avocats n'y plaident pas (art. 542 C.p.c.). Pour une réclamation de 5 000 $ ou moins, une séance de médiation gratuite est obligatoire avant l'audience depuis mars 2026; la plupart des dossiers de transporteurs s'y règlent. Frais de dépôt 2026 à titre indicatif : 121 $ (jusqu'à 5 000 $), 223 $ (jusqu'à 10 000 $), 241 $ (au-delà), remboursés par la partie qui perd. Le transporteur devra prouver sa défense. Vérifiez les formulaires officiels sur justice.gouv.qc.ca."
+      : "This file helps you file and present your own claim at the Court of Québec (small claims, maximum $15,000). Parties represent themselves: lawyers do not plead there (art. 542 CCP). For a claim of $5,000 or less, a free mediation session is mandatory before the hearing since March 2026; most carrier files settle there. Indicative 2026 filing fees: $121 (up to $5,000), $223 (up to $10,000), $241 (above), recovered from the losing party. The carrier will have to prove its defence. Check the official forms at justice.gouv.qc.ca.",
     { size: 9.5 },
   );
 

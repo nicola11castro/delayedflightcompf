@@ -220,3 +220,10 @@ Preferred communication style: Simple, everyday language.
 - Kit defaults to $29 (`KIT_PRICE_CENTS`); a kit fee paid counts in full against the 15% managed fee (shared `applyKitCredit`, `kit_paid_cents` column, Stripe webhook stores the amount). Shown on pricing, choice step, kit page, tracker, emails, admin page and in the invoice amount; terms v2.1 section 4.
 - While Stripe is not configured the kit is delivered free with a note. Unit tests (`npm run test:unit`) added to CI.
 
+## 2026-12-06 — Claim-strength audit
+- Demand letter cites WestJet v. Lareau (2025 FCA 149) and the carrier's burden, asks for the airline's records, refuses imposed vouchers.
+- `rebuttalLetter(claim, kind)` in `server/services/kit.ts`: seven refusal replies (safety, weather, knock_on, crew, voucher, silence, other), FR/EN; `GET /api/claims/:claimId/rebuttal?kind=` guarded like the kit; picker in kit step 4 and "Copy rebuttal letter" on the team claim page.
+- Airline table gains `claimsUrl` (Air Canada, WestJet verified); kit shows the official claim page. `AIRLINE_CLAIMS_EMAILS` JSON map per carrier code, fallback `AIRLINE_CLAIMS_EMAIL`.
+- Small-claims file notes art. 542 self-representation, mandatory mediation ≤ $5,000, 2026 fees.
+- Tests: `tests/unit/letters.test.ts`, API suite 48 checks, a11y 46 states (refused kit page added). Report: `docs/strength-audit-2026-12-06/README.md`.
+

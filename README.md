@@ -61,6 +61,7 @@ issue the TLS certificate. Login cookies are `Secure`, so production must be ser
 | `OPENAI_API_KEY`, `OPENAI_MODEL` | no | Chatbot + AI second-opinion pre-screen (default model `gpt-4o`)  |
 | `SMTP_HOST/PORT/USER/PASS/FROM` | no | Outgoing email (confirmations, status updates, invoices, airline letters, campaigns) |
 | `AIRLINE_CLAIMS_EMAIL`  | no       | Where the admin "email airline" button sends claim letters              |
+| `AIRLINE_CLAIMS_EMAILS` | no       | JSON map of carrier code to claims address, e.g. `{"AC":"...","WS":"..."}`; wins over the single address |
 | `PAYMENT_INSTRUCTIONS`  | no       | Text in commission invoices                                             |
 | `GOOGLE_SHEETS_ID`, `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | no | Admin export to Google Sheets |
 | `AIRTABLE_BASE_ID`, `AIRTABLE_API_KEY` | no | Mirror new claims into Airtable                              |
@@ -146,6 +147,7 @@ On hosts with ephemeral disks (Railway/Render without a volume) uploaded documen
 - [Visual and copy redesign (4 Dec 2026)](docs/redesign-2026-12-04/README.md): the new design system, the rebuilt home page, the rewritten EN/FR copy, with before/after screenshots.
 - [Workflow tests, audits and product optimization (4 Dec 2026)](docs/optimization-2026-12-04/README.md): 43 API workflow checks, the browser journey, security hardening (headers, rate limits), accessibility to zero violations, the one-year deadline gate, and the two research briefs (law and market) behind the copy changes.
 - [Experience, legal and marketing review (6 Dec 2026)](docs/experience-2026-12-06/README.md): the product after the build round (public legal pages, timeline tracker, named person on the file, kit-after-mandate rule, SEO foundations, code splitting, test suite in repo and CI), with screenshots, the business model with its assumptions, the competition, a legal compliance checklist and the launch marketing plan.
+- [Claim-strength audit (6 Dec 2026)](docs/strength-audit-2026-12-06/README.md): scorecard of every piece that wins a claim, the precedent-backed demand letter, the seven rebuttal letters, airline routing, the small-claims file, what remains, and whether a lawyer is needed.
 
 ## Known gaps
 

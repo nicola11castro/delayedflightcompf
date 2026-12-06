@@ -75,6 +75,12 @@ for (const lang of ["en", "fr"]) {
     await form.getByRole("button", { name: /Next|Suivant/ }).click(); await page.waitForTimeout(500);
   });
   await audit(page, `${lang} kit page (token)`, async () => { await page.goto(BASE + tokenPath(claim.kitUrl)); await page.waitForSelector("h1, h2", { timeout: 15000 }); });
+  await audit(page, `${lang} kit page, airline refused (rebuttal block)`, async () => {
+    const u = new URL(claim.kitUrl); const api = u.pathname.replace("/kit/", "/api/claims/") + "/kit"; const token = u.searchParams.get("token");
+    await fetch(BASE + api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) });
+    await fetch(BASE + api + "/progress", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, step: "refused" }) });
+    await page.goto(BASE + tokenPath(claim.kitUrl)); await page.waitForSelector("select", { timeout: 15000 }); await page.waitForTimeout(800);
+  });
   await audit(page, `${lang} mandate signature page (token)`, async () => { await page.goto(BASE + tokenPath(claim.poaSignUrl)); await page.waitForSelector("h1, h2", { timeout: 15000 }); });
   await ctx.close();
 }
