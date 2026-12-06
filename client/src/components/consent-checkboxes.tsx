@@ -17,7 +17,7 @@ export function ConsentCheckboxes({ form, type, showPreAgreedNotice }: ConsentCh
   const [activeModal, setActiveModal] = useState<ConsentDocumentType | null>(null);
 
   const docLink = (doc: ConsentDocumentType, label: string, size = "text-sm") => (
-    <Button type="button" variant="link" className={`p-0 h-auto ${size} underline`} onClick={() => setActiveModal(doc)}>
+    <Button type="button" variant="link" className={`p-0 h-auto ${size} underline whitespace-normal text-left`} onClick={() => setActiveModal(doc)}>
       {label}
       <ExternalLink className="ml-1 h-3 w-3" />
     </Button>

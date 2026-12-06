@@ -39,12 +39,12 @@ export default function Pricing() {
           {tiers.map((tier, i) => (
             <div key={tier.title} className={`card-soft flex flex-col gap-4 ${i === 1 ? "border-primary/40 ring-1 ring-primary/20" : ""}`}>
               <span className="grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary"><tier.icon className="h-5 w-5" /></span>
-              <div>
+              <div className="min-h-[4.5rem]">
                 <h2 className="font-semibold text-xl">{tier.title}</h2>
                 <p className="text-sm text-muted-foreground">{tier.who}</p>
               </div>
-              <div className="font-display text-2xl font-semibold">{tier.price}</div>
-              <p className="text-sm text-muted-foreground">{tier.includes}</p>
+              <div className="font-display text-2xl leading-tight font-semibold break-words min-h-[4rem] flex items-end">{tier.price}</div>
+              <p className="text-sm text-muted-foreground flex-1">{tier.includes}</p>
               <p className="text-sm flex items-start gap-2"><CheckCircle className="h-4 w-4 mt-0.5 text-secondary flex-shrink-0" />{tier.note}</p>
               {"extra" in tier && tier.extra && <p className="text-xs text-muted-foreground">{tier.extra}</p>}
               <Link href={tier.cta.href} className={`mt-auto ${i === 1 ? "btn-primary" : "btn-outline"} w-full`}>{tier.cta.label}</Link>

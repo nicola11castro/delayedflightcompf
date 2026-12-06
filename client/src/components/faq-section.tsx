@@ -239,14 +239,14 @@ export function FaqSection() {
               <Card key={faq.id} className="border border-gray-200 dark:border-gray-600">
                 <Button
                   variant="ghost"
-                  className="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200 h-auto"
+                  className="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200 h-auto whitespace-normal"
                   onClick={() => toggleFaq(faq.id)}
                 >
                   <span className="font-medium text-left">
                     {faq.question}
                   </span>
                   <ChevronDown 
-                    className={`h-4 w-4 text-gray-400 transform transition-transform duration-200 flex-shrink-0 ml-4 ${
+                    className={`h-4 w-4 shrink-0 text-gray-400 transform transition-transform duration-200 flex-shrink-0 ml-4 ${
                       expandedFaq === faq.id ? 'rotate-180' : ''
                     }`}
                   />

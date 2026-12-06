@@ -31,7 +31,7 @@ export function Navigation() {
     else window.location.href = `/${href}`;
   };
 
-  const linkCls = "px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap text-muted-foreground hover:text-foreground hover:bg-muted transition";
+  const linkCls = "px-2.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap text-muted-foreground hover:text-foreground hover:bg-muted transition";
 
   const utilities = (
     <>
@@ -73,7 +73,7 @@ export function Navigation() {
         <Link href="/login" className={`${linkCls} ${mobile ? "w-full inline-block" : ""}`} onClick={() => setOpen(false)}>
           {t("nav.login")}
         </Link>
-        <Link href="/register" className={`btn-primary !py-2 ${mobile ? "w-full" : ""}`} onClick={() => setOpen(false)}>
+        <Link href="/register" className={`btn-primary !py-2 whitespace-nowrap ${mobile ? "w-full" : ""}`} onClick={() => setOpen(false)}>
           {t("nav.register")}
         </Link>
       </>
@@ -90,7 +90,7 @@ export function Navigation() {
             <span className="font-display text-lg font-semibold tracking-tight">{BRAND_NAME}</span>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-1" aria-label="Main">
+          <nav className="hidden xl:flex items-center gap-0.5 min-w-0" aria-label="Main">
             {navItems.map((item) => (
               <button key={item.href} type="button" onClick={() => go(item.href)} className={linkCls}>
                 {item.label}
@@ -98,13 +98,13 @@ export function Navigation() {
             ))}
           </nav>
 
-          <div className="hidden lg:flex items-center gap-2">
+          <div className="hidden xl:flex items-center gap-2 shrink-0">
             {utilities}
             <span className="mx-1 h-6 w-px bg-border" aria-hidden />
             {account(false)}
           </div>
 
-          <div className="lg:hidden flex items-center gap-1">
+          <div className="xl:hidden flex items-center gap-1">
             {utilities}
             <button type="button" onClick={() => setOpen(!open)} className="p-2 rounded-lg hover:bg-muted" aria-label="Menu" aria-expanded={open}>
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -113,7 +113,7 @@ export function Navigation() {
         </div>
 
         {open && (
-          <div className="lg:hidden pb-4 animate-fade-in">
+          <div className="xl:hidden pb-4 animate-fade-in">
             <div className="flex flex-col gap-1 rounded-2xl border border-border bg-card p-2">
               {navItems.map((item) => (
                 <button key={item.href} type="button" onClick={() => go(item.href)} className={`${linkCls} text-left`}>
