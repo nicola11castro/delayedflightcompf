@@ -3,6 +3,7 @@ import path from 'path';
 import { format } from 'date-fns';
 import { storage } from '../storage';
 import type { ConsentRecord as StoredConsentRecord } from '@shared/schema';
+import { LEGAL_DOC_TYPES, LEGAL_VERSION, legalDocument, legalMarkdown, type LegalDocType, type LegalLang } from '@shared/legal';
 
 export interface ConsentRecord {
   consentType: string;
@@ -64,50 +65,25 @@ export class ConsentManager {
     };
   }
 
-  // Generate standardized consent documents
+  // The documents come from shared/legal.ts (French governing, English courtesy); one markdown copy per language.
   async generateConsentDocuments() {
-    const documents: ConsentDocument[] = [
-      {
-        type: 'terms',
-        title: 'Terms of Service',
-        content: this.getTermsContent(),
-        version: '1.0',
-        mandatory: true,
-        category: 'registration'
-      },
-      {
-        type: 'privacy',
-        title: 'Privacy Policy',
-        content: this.getPrivacyContent(),
-        version: '1.0',
-        mandatory: true,
-        category: 'registration'
-      },
-      {
-        type: 'dataRetention',
-        title: 'Data Retention Policy',
-        content: this.getDataRetentionContent(),
-        version: '1.0',
-        mandatory: true,
-        category: 'registration'
-      },
-      {
-        type: 'poa',
-        title: 'Power of Attorney Agreement',
-        content: this.getPOAContent(),
-        version: '1.0',
-        mandatory: true,
-        category: 'claim'
-      },
-      {
-        type: 'emailMarketing',
-        title: 'Email Marketing Consent',
-        content: this.getEmailMarketingContent(),
-        version: '1.0',
-        mandatory: false,
-        category: 'marketing'
+    const categories: Record<LegalDocType, ConsentDocument["category"]> = {
+      terms: 'registration', privacy: 'registration', dataRetention: 'registration', poa: 'claim', emailMarketing: 'marketing',
+    };
+    const documents: (ConsentDocument & { lang: LegalLang })[] = [];
+    for (const type of LEGAL_DOC_TYPES) {
+      for (const lang of ["fr", "en"] as LegalLang[]) {
+        const doc = legalDocument(type, lang);
+        documents.push({
+          type, lang,
+          title: doc.title,
+          content: legalMarkdown(type, lang).split("\n").slice(1).join("\n").trim(),
+          version: LEGAL_VERSION,
+          mandatory: type !== 'emailMarketing',
+          category: categories[type],
+        });
       }
-    ];
+    }
 
     if (await this.ensureDirectories()) {
       for (const doc of documents) {
@@ -123,8 +99,8 @@ export class ConsentManager {
   }
 
   // Save consent document as a file
-  private async saveConsentDocument(document: ConsentDocument) {
-    const filename = `${document.type}_v${document.version}.md`;
+  private async saveConsentDocument(document: ConsentDocument & { lang: LegalLang }) {
+    const filename = `${document.type}_v${document.version}.${document.lang}.md`;
     const filepath = path.join(this.consentDocsPath, filename);
     
     const body = `# ${document.title}
@@ -235,118 +211,6 @@ ${document.content}`;
       missing,
       records: userRecords
     };
-  }
-
-  // Content generators for each consent type
-  private getTermsContent(): string {
-    return `## 1. Service Description
-DelayedFlightComp helps passengers claim APPR compensation for flight delays at Montreal-Trudeau (YUL) and other Canadian airports.
-
-## 2. Commission Structure
-We charge a 15% commission on successful claims only. No win, no fee.
-
-## 3. User Responsibilities
-- Provide accurate flight information
-- Submit required documentation
-- Respond to our communications promptly
-
-## 4. Limitation of Liability
-Our liability is limited to the amount of commission received for your specific claim.
-
-## 5. Governing Law
-These terms are governed by Quebec law and Canadian federal regulations.
-
-## 6. Acceptance
-By checking this box, you agree to these terms of service.`;
-  }
-
-  private getPrivacyContent(): string {
-    return `## 1. Information Collection
-We collect flight details, personal information, and supporting documents necessary for APPR claims.
-
-## 2. Use of Information
-Your information is used solely to process compensation claims and communicate with you about your claim status.
-
-## 3. Information Sharing
-We share your information only with airlines and regulatory authorities as required for claim processing.
-
-## 4. Data Security
-We use industry-standard encryption and security measures to protect your personal information.
-
-## 5. Your Rights
-You may request access, correction, or deletion of your personal information subject to regulatory requirements.
-
-## 6. Compliance
-This policy complies with PIPEDA and Quebec's Law 25 privacy regulations.
-
-## 7. Acceptance
-By checking this box, you consent to our privacy policy.`;
-  }
-
-  private getDataRetentionContent(): string {
-    return `## 1. Retention Period
-Claim data is retained for 1 year minimum per APPR requirements, even if you delete your account.
-
-## 2. Personal Data Deletion
-You may request deletion of personal information (name, email), but claim-related data must be retained for regulatory compliance.
-
-## 3. Regulatory Requirements
-APPR regulations require airlines and service providers to maintain claim records for audit purposes.
-
-## 4. Your Rights
-Contact support@delayedflightcomp.com to request personal data deletion or access your retained information.
-
-## 5. Legal Compliance
-This policy ensures compliance with Canadian federal regulations and Quebec provincial law.
-
-## 6. Acceptance
-By checking this box, you acknowledge and consent to our data retention practices.`;
-  }
-
-  private getPOAContent(): string {
-    return `## 1. Authorization Scope
-You authorize DelayedFlightComp to act on your behalf for APPR compensation claims related to your specified flight delay.
-
-## 2. Authorized Actions
-We may submit claims, negotiate with airlines, communicate with regulators, and collect compensation on your behalf.
-
-## 3. Commission Agreement
-We will deduct our 15% commission from any compensation received and remit the balance (85%) to you.
-
-## 4. Revocation
-You may revoke this authorization with 7 days written notice to support@delayedflightcomp.com.
-
-## 5. Legal Compliance
-This agreement complies with Quebec's Civil Code and Consumer Protection Act requirements.
-
-## 6. Digital Signature
-Your electronic consent constitutes a valid digital signature under Quebec law.
-
-## 7. Acceptance
-By checking this box, you grant us power of attorney for your compensation claim.`;
-  }
-
-  private getEmailMarketingContent(): string {
-    return `## 1. Marketing Communications
-We may send you updates about flight compensation rights, new services, and relevant travel information.
-
-## 2. Frequency
-Marketing emails will be sent no more than once per week, with seasonal updates as appropriate.
-
-## 3. Opt-Out
-You may unsubscribe at any time using the link in our emails or by contacting support@delayedflightcomp.com.
-
-## 4. Content
-Communications will focus on passenger rights education and service updates relevant to flight compensation.
-
-## 5. Data Use
-We will not share your email with third parties for marketing purposes.
-
-## 6. Compliance
-This consent complies with CASL (Canada's Anti-Spam Legislation) requirements.
-
-## 7. Acceptance
-By checking this box, you consent to receive marketing communications from us.`;
   }
 }
 

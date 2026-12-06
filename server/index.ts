@@ -3,6 +3,7 @@ import { registerRoutes } from "./routes";
 import { serveStatic, log } from "./static";
 import { scheduleReminders } from "./services/reminders";
 import { securityHeaders } from "./security";
+import { runMigrations } from "./migrations";
 
 const app = express();
 app.disable("x-powered-by");
@@ -48,6 +49,7 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  await runMigrations();
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

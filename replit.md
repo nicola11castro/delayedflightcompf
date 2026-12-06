@@ -206,3 +206,13 @@ Preferred communication style: Simple, everyday language.
 - Accessibility: home and guide pages at 0 axe violations (labelled selects, date fields, progress bar, icon buttons; guide buttons recoloured).
 - Triage v2: hard gate when the flight is more than one year old (APPR s. 19(3)), "deadline soon" warning from 9 months; medium cases with an excluded reason go to the kit, not a mandate.
 - Copy from research: honest amounts ($400 to $1,000; $2,400 only for denied boarding), the "safety" answer per WestJet v. Lareau (FCA 2025), federal queue quantified, 2026 small-claims mediation rule, two new FAQs (never pays, deadline).
+
+## 2026-12-06 — Build round: legal, tracker, named person, tests in repo
+- Public bilingual legal pages (/privacy, /terms, /legal/dataRetention, /legal/poa, /legal/emailMarketing) from one source (shared/legal.ts, French governs); the consent modals and the generated consent documents read the same text.
+- Public status API returns a minimal view (server/public-claim.ts) with a step timeline and "what happens next" (shared/timeline.ts); tracker and account page show it.
+- Every claim is assigned to the least-loaded team member; the passenger sees the first name on the tracker and in email signatures; the team reassigns from the claim page.
+- Kit requested after a signed mandate is a courtesy copy: the mandate stays.
+- SEO: per-page titles/descriptions, canonical, hreflang (?lang=), Open Graph, JSON-LD; /robots.txt and /sitemap.xml.
+- Route-level code splitting; Windows 98 leftovers (Clippy, loader) deleted; consent demo is dev-only.
+- Tests moved into tests/ (API suite, axe sweep over 44 pages, journey, visual) with npm scripts; GitHub Actions CI runs typecheck, build and the API suite. See docs/experience-2026-12-06.
+

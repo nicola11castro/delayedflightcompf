@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import { useLang } from "@/i18n";
+import { useSeo } from "@/components/seo";
 import { BookOpen, Handshake, Scale, CheckCircle } from "lucide-react";
 
 interface Config {
@@ -11,6 +12,7 @@ interface Config {
 
 export default function Pricing() {
   const { t } = useLang();
+  useSeo({ title: t("seo.pricing.title"), description: t("seo.pricing.desc"), path: "/pricing" });
   const { data } = useQuery<Config>({ queryKey: ["/api/config"] });
   const pricing = data?.pricing;
   const kitPrice = pricing ? (pricing.kitPriceCents > 0 ? `$${(pricing.kitPriceCents / 100).toFixed(2)} CAD` : t("pricing.tba")) : "";

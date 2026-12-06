@@ -1,0 +1,178 @@
+[
+ {
+  "label": "en /",
+  "violations": []
+ },
+ {
+  "label": "en /appr-guide",
+  "violations": []
+ },
+ {
+  "label": "en /pricing",
+  "violations": []
+ },
+ {
+  "label": "en /login",
+  "violations": []
+ },
+ {
+  "label": "en /register",
+  "violations": []
+ },
+ {
+  "label": "en /forgot-password",
+  "violations": []
+ },
+ {
+  "label": "en /reset-password?token=x",
+  "violations": []
+ },
+ {
+  "label": "en /privacy",
+  "violations": []
+ },
+ {
+  "label": "en /terms",
+  "violations": []
+ },
+ {
+  "label": "en /legal/dataRetention",
+  "violations": []
+ },
+ {
+  "label": "en /legal/poa",
+  "violations": []
+ },
+ {
+  "label": "en /legal/emailMarketing",
+  "violations": []
+ },
+ {
+  "label": "en /unsubscribed",
+  "violations": []
+ },
+ {
+  "label": "en /this-page-does-not-exist",
+  "violations": []
+ },
+ {
+  "label": "en tracker with result",
+  "violations": []
+ },
+ {
+  "label": "en claim form step 2 (triage)",
+  "violations": []
+ },
+ {
+  "label": "en kit page (token)",
+  "violations": []
+ },
+ {
+  "label": "en mandate signature page (token)",
+  "violations": []
+ },
+ {
+  "label": "fr /",
+  "violations": []
+ },
+ {
+  "label": "fr /appr-guide",
+  "violations": []
+ },
+ {
+  "label": "fr /pricing",
+  "violations": []
+ },
+ {
+  "label": "fr /login",
+  "violations": []
+ },
+ {
+  "label": "fr /register",
+  "violations": []
+ },
+ {
+  "label": "fr /forgot-password",
+  "violations": []
+ },
+ {
+  "label": "fr /reset-password?token=x",
+  "violations": []
+ },
+ {
+  "label": "fr /privacy",
+  "violations": []
+ },
+ {
+  "label": "fr /terms",
+  "violations": []
+ },
+ {
+  "label": "fr /legal/dataRetention",
+  "violations": []
+ },
+ {
+  "label": "fr /legal/poa",
+  "violations": []
+ },
+ {
+  "label": "fr /legal/emailMarketing",
+  "violations": []
+ },
+ {
+  "label": "fr /unsubscribed",
+  "violations": []
+ },
+ {
+  "label": "fr /this-page-does-not-exist",
+  "violations": []
+ },
+ {
+  "label": "fr tracker with result",
+  "violations": []
+ },
+ {
+  "label": "fr claim form step 2 (triage)",
+  "violations": []
+ },
+ {
+  "label": "fr kit page (token)",
+  "violations": []
+ },
+ {
+  "label": "fr mandate signature page (token)",
+  "violations": []
+ },
+ {
+  "label": "en /my-claims (signed in)",
+  "violations": []
+ },
+ {
+  "label": "team /admin",
+  "violations": []
+ },
+ {
+  "label": "team /admin tab By flight",
+  "violations": []
+ },
+ {
+  "label": "team /admin tab Users",
+  "violations": []
+ },
+ {
+  "label": "team /admin tab Payments",
+  "violations": []
+ },
+ {
+  "label": "team /admin tab Email Marketing",
+  "violations": []
+ },
+ {
+  "label": "team /admin/claims/:id",
+  "violations": []
+ },
+ {
+  "label": "team /admin/setup",
+  "violations": []
+ }
+]

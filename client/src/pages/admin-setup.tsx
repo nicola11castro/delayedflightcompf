@@ -33,7 +33,7 @@ export default function AdminSetup() {
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="max-w-md w-full card-soft">
         <CardHeader className="text-center">
-          <CardTitle className="flex items-center gap-2 justify-center">
+          <CardTitle as="h1" className="flex items-center gap-2 justify-center">
             <Shield className="h-6 w-6 text-primary" />
             Admin Setup
           </CardTitle>

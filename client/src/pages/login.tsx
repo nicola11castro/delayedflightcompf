@@ -51,7 +51,7 @@ export default function Login() {
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="w-full max-w-md card-soft">
         <CardHeader className="text-center">
-          <CardTitle className="flex items-center justify-center gap-2">
+          <CardTitle as="h1" className="flex items-center justify-center gap-2">
             <LogIn className="h-6 w-6" />
             {t("auth.loginTitle")}
           </CardTitle>

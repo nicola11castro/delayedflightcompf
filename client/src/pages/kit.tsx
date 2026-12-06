@@ -28,6 +28,7 @@ interface KitStatus {
   filingLimit: string;
   documents: number;
   poaSigned?: boolean | null;
+  mandateKept?: boolean;
   poaSignUrl: string | null;
   paymentUrl?: string;
   status?: string;
@@ -110,7 +111,10 @@ export default function KitPage() {
               </div>
             ) : (
               <>
-                {kit.serviceLevel !== "kit" && (
+                {kit.mandateKept && (
+                  <div className="surface p-4 text-sm bg-secondary/10 border-secondary/30">{t("kit.mandateKept")}</div>
+                )}
+                {kit.serviceLevel !== "kit" && !kit.mandateKept && (
                   <div className="card-soft text-sm">
                     <Button className="btn-accent" onClick={() => unlock.mutate()} disabled={unlock.isPending}>{unlock.isPending ? t("kit.unlocking") : t("choice.kitButton")}</Button>
                   </div>
@@ -128,7 +132,7 @@ export default function KitPage() {
                   <section className="card-soft space-y-2 text-sm">
                     <h2 className="font-bold flex items-center gap-2"><Send className="h-4 w-4" />{t("kit.step2")}</h2>
                     <p className="text-sm text-muted-foreground">{t("kit.letterHelp")}</p>
-                    <div className="surface p-3 text-sm whitespace-pre-wrap font-mono max-h-72 overflow-auto"><strong>{kit.letter.subject}</strong>{"\n\n"}{kit.letter.body}</div>
+                    <div className="surface p-3 text-sm whitespace-pre-wrap font-mono max-h-72 overflow-auto" tabIndex={0} role="region" aria-label={t("kit.step2")}><strong>{kit.letter.subject}</strong>{"\n\n"}{kit.letter.body}</div>
                     <div className="flex flex-wrap gap-2 items-end">
                       <Button size="sm" variant="outline" className="btn-soft text-sm" onClick={() => { navigator.clipboard.writeText(`${kit.letter!.subject}\n\n${kit.letter!.body}`); toast({ title: t("kit.copied") }); }}>
                         <Copy className="h-3 w-3 mr-1" />{t("kit.copy")}

@@ -360,6 +360,7 @@ function AdminDashboardContent() {
                                 size="sm"
                                 variant="outline"
                                 className="btn-soft"
+                                aria-label="Approve claim"
                                 onClick={() => updateClaimMutation.mutate({
                                   claimId: claim.id,
                                   status: "approved"
@@ -372,6 +373,7 @@ function AdminDashboardContent() {
                                 size="sm"
                                 variant="outline"
                                 className="btn-soft"
+                                aria-label="Reject claim"
                                 onClick={() => updateClaimMutation.mutate({
                                   claimId: claim.id,
                                   status: "rejected"
@@ -385,6 +387,7 @@ function AdminDashboardContent() {
                                 variant="outline"
                                 className="btn-soft"
                                 title="Email claim letter to the airline"
+                                aria-label="Email claim letter to the airline"
                                 onClick={() => emailAirlineMutation.mutate(claim.id)}
                                 disabled={emailAirlineMutation.isPending}
                               >
@@ -493,6 +496,7 @@ function AdminDashboardContent() {
                           <td>
                             <select
                               className="input-soft text-xs"
+                              aria-label={`Role of ${user.email}`}
                               value={user.role ?? "user"}
                               disabled={updateRoleMutation.isPending || user.id === currentUser?.id}
                               onChange={(e) => updateRoleMutation.mutate({ userId: user.id, role: e.target.value })}

@@ -61,8 +61,8 @@ export function TriageStep({ value, onChange, issueType }: TriageStepProps) {
       {radio("settlement", ["none", "voucher", "cash"])}
 
       <div>
-        <label className="text-sm font-bold block mb-1">{t("triage.partySize")}</label>
-        <Input type="number" min={1} max={9} value={value.partySize} onChange={(e) => set("partySize", Math.max(1, Math.min(9, Number(e.target.value) || 1)))} className="input-soft w-24" />
+        <label htmlFor="triage-party-size" className="text-sm font-bold block mb-1">{t("triage.partySize")}</label>
+        <Input id="triage-party-size" type="number" min={1} max={9} value={value.partySize} onChange={(e) => set("partySize", Math.max(1, Math.min(9, Number(e.target.value) || 1)))} className="input-soft w-24" />
       </div>
 
       <fieldset className="space-y-1">

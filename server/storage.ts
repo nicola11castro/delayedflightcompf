@@ -57,6 +57,10 @@ export interface IStorage {
   updateClaimPOA(id: number, poaSigned: boolean, poaDocumentUrl?: string): Promise<Claim>;
   updateClaimEligibility(id: number, validation: EligibilityValidation): Promise<Claim>;
   updateClaim(id: number, data: Partial<typeof claims.$inferInsert>): Promise<Claim>;
+  /** admins (junior and senior) with the number of open claims each is following */
+  getTeamWorkload(): Promise<Array<{ user: User; open: number }>>;
+  /** the admin with the fewest open files, used to assign new claims automatically */
+  pickAssignee(): Promise<User | undefined>;
   getAllClaims(): Promise<Claim[]>;
   getClaimByStripeSession(sessionId: string): Promise<Claim | undefined>;
 
@@ -272,6 +276,25 @@ export class DatabaseStorage implements IStorage {
 
   async getAllClaims(): Promise<Claim[]> {
     return await db.select().from(claims).orderBy(desc(claims.createdAt));
+  }
+
+  async getTeamWorkload(): Promise<Array<{ user: User; open: number }>> {
+    const team = (await this.getAllUsers()).filter((u) => u.role === "junior_admin" || u.role === "senior_admin");
+    if (team.length === 0) return [];
+    const rows = await db.select({ assignedTo: claims.assignedTo, status: claims.status }).from(claims);
+    const open = new Map<string, number>();
+    for (const row of rows) {
+      if (!row.assignedTo || row.status === "paid" || row.status === "rejected") continue;
+      open.set(row.assignedTo, (open.get(row.assignedTo) ?? 0) + 1);
+    }
+    return team.map((user) => ({ user, open: open.get(user.id) ?? 0 }));
+  }
+
+  async pickAssignee(): Promise<User | undefined> {
+    const workload = await this.getTeamWorkload();
+    if (workload.length === 0) return undefined;
+    workload.sort((a, b) => a.open - b.open || (a.user.createdAt?.getTime() ?? 0) - (b.user.createdAt?.getTime() ?? 0));
+    return workload[0].user;
   }
 
   async getClaimByStripeSession(sessionId: string): Promise<Claim | undefined> {

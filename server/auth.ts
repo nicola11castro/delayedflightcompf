@@ -257,9 +257,11 @@ export async function setupAuth(app: Express) {
   app.get("/api/logout", logout);
   app.post("/api/logout", logout);
 
+  // "Who am I?" is a question, not a protected resource: an anonymous visitor
+  // gets `null` with 200 so public pages load without a console error.
   app.get("/api/auth/user", (req, res) => {
     if (!req.isAuthenticated() || !req.user) {
-      return res.status(401).json({ message: "Unauthorized" });
+      return res.json(null);
     }
     res.json(req.user);
   });

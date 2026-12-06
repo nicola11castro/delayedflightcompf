@@ -53,8 +53,10 @@ export function Footer() {
                   <Mail className="h-3.5 w-3.5" />{SUPPORT_EMAIL}
                 </a>
               </li>
-              <li><Link href="/register" className={linkCls}>{t("footer.privacy")}</Link></li>
-              <li><Link href="/register" className={linkCls}>{t("footer.terms")}</Link></li>
+              <li><Link href="/privacy" className={linkCls}>{t("footer.privacy")}</Link></li>
+              <li><Link href="/terms" className={linkCls}>{t("footer.terms")}</Link></li>
+              <li><Link href="/legal/dataRetention" className={linkCls}>{t("footer.retention")}</Link></li>
+              <li><Link href="/legal/poa" className={linkCls}>{t("footer.mandate")}</Link></li>
             </ul>
           </div>
         </div>

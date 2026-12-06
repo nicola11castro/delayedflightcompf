@@ -4,11 +4,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { delayReasons, COMPENSATION_TABLE, DENIED_BOARDING_TABLE, DELAY_BANDS } from "@shared/appr";
 import { Link } from "wouter";
 import { useLang, useDynamicT } from "@/i18n";
+import { useSeo } from "@/components/seo";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 
 export function ApprGuide() {
   const { t } = useLang();
+  useSeo({ title: t("seo.guide.title"), description: t("seo.guide.desc"), path: "/appr-guide" });
   const dt = useDynamicT();
   const admissibleReasons = delayReasons.filter((reason) => reason.valid && reason.status !== "unknown");
   const nonAdmissibleReasons = delayReasons.filter((reason) => !reason.valid);

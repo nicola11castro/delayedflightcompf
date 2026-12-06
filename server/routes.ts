@@ -15,6 +15,8 @@ import { runReminders } from "./services/reminders";
 import { flightKeyFor } from "@shared/schema";
 import { parseTriage, scoreTriage, TRIAGE_DEFAULTS } from "@shared/triage";
 import { claimLimiter, lookupLimiter } from "./security";
+import { publicClaimView } from "./public-claim";
+import { LEGAL_VERSION } from "@shared/legal";
 import { getAirlineByFlightNumber } from "@shared/appr";
 import { sendStageEmail } from "./services/claim-emails";
 import { renderPoaPdf, storePoaPdf, poaFileName, POA_VERSION } from "./services/poa";
@@ -135,7 +137,7 @@ const consentRecordInputSchema = z.object({
   userEmail: z.string().trim().toLowerCase().email(),
   userName: z.string().trim().min(1).max(200),
   claimId: z.string().trim().max(50).optional(),
-  documentVersion: z.string().trim().max(20).default("1.0"),
+  documentVersion: z.string().trim().max(20).default(LEGAL_VERSION),
   agreed: z.boolean().default(true),
 });
 
@@ -397,6 +399,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           userId: req.user?.id ?? null,
           language: language ?? "en",
           serviceLevel: serviceLevel ?? "managed",
+          assignedTo: (await storage.pickAssignee())?.id ?? null,
           partySize: triage.partySize,
           triage: { answers: triageAnswers as unknown as Record<string, unknown>, result: triage },
           triageTier: triage.tier,
@@ -432,7 +435,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         timestamp: new Date().toISOString(),
         ipAddress: req.ip,
         userAgent: req.get("User-Agent"),
-        documentVersion: "1.0",
+        documentVersion: LEGAL_VERSION,
         agreed: true,
       };
       await consentManager.recordConsent({ ...consentBase, consentType: "poa" });
@@ -451,13 +454,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Public tracking by Claim ID (the ID itself is the secret).
+  // Public tracker: a passenger-safe view (no email, no notes) plus the timeline.
   app.get("/api/claims/status/:claimId", async (req, res) => {
     try {
       const claim = await storage.getClaimByClaimId(req.params.claimId.trim());
       if (!claim) {
         return res.status(404).json({ message: "Claim not found" });
       }
-      res.json(claim);
+      res.json(publicClaimView(claim, claim.assignedTo ? await storage.getUser(claim.assignedTo) : null));
     } catch (error) {
       console.error("Get claim status error:", error);
       res.status(500).json({ message: "Failed to retrieve claim status" });
@@ -480,7 +484,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json(await storage.getClaimsByEmail(email));
       }
       const claim = await storage.getClaimByClaimId(identifier);
-      res.json(claim ? [claim] : []);
+      res.json(claim ? [publicClaimView(claim, claim.assignedTo ? await storage.getUser(claim.assignedTo) : null)] : []);
     } catch (error) {
       console.error("Claim lookup error:", error);
       res.status(500).json({ message: "Failed to retrieve claims" });
@@ -490,7 +494,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/my-claims", isAuthenticated, async (req, res) => {
     try {
       const mine = await storage.getClaimsForUser(req.user!.id, req.user!.email);
-      res.json(mine.map((claim) => ({ ...claim, poaSignUrl: claim.poaSigned ? null : signPoaUrl(claim.claimId), kitUrl: kitUrl(claim.claimId) })));
+      const handlers = new Map<string, Awaited<ReturnType<typeof storage.getUser>>>();
+      const withView = [];
+      for (const claim of mine) {
+        if (claim.assignedTo && !handlers.has(claim.assignedTo)) handlers.set(claim.assignedTo, await storage.getUser(claim.assignedTo));
+        withView.push({
+          ...claim,
+          poaSignUrl: claim.poaSigned ? null : signPoaUrl(claim.claimId),
+          kitUrl: kitUrl(claim.claimId),
+          view: publicClaimView(claim, claim.assignedTo ? handlers.get(claim.assignedTo) : null),
+        });
+      }
+      res.json(withView);
     } catch (error) {
       console.error("My claims error:", error);
       res.status(500).json({ message: "Failed to retrieve your claims" });
@@ -903,6 +918,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Team members and how many open files each follows (junior admins can see it to assign).
+  app.get("/api/admin/team", isJuniorAdmin, async (_req, res) => {
+    try {
+      const workload = await storage.getTeamWorkload();
+      res.json(workload.map(({ user, open }) => ({ id: user.id, firstName: user.firstName, lastName: user.lastName, role: user.role, open })));
+    } catch (error) {
+      console.error("Team error:", error);
+      res.status(500).json({ message: "Failed to load the team" });
+    }
+  });
+
+  // Who follows this file. The passenger sees the first name on the tracker and in emails.
+  app.patch("/api/admin/claims/:id/assign", isJuniorAdmin, async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+      const claim = Number.isInteger(id) ? await storage.getClaimById(id) : undefined;
+      if (!claim) return res.status(404).json({ message: "Claim not found" });
+      const parsed = z.object({ userId: z.string().trim().min(1).nullable() }).safeParse(req.body);
+      if (!parsed.success) return res.status(400).json({ message: "userId is required (or null to unassign)" });
+      let assignee = null;
+      if (parsed.data.userId) {
+        assignee = await storage.getUser(parsed.data.userId);
+        if (!assignee || !["junior_admin", "senior_admin"].includes(assignee.role ?? "user")) return res.status(400).json({ message: "Pick a team member" });
+      }
+      const updated = await storage.updateClaim(id, { assignedTo: assignee?.id ?? null });
+      await storage.addClaimEvent({ claimId: id, type: "note", message: assignee ? `File assigned to ${assignee.firstName ?? assignee.email}` : "File unassigned", actorEmail: req.user?.email ?? null });
+      res.json({ assignedTo: updated.assignedTo });
+    } catch (error) {
+      console.error("Assign error:", error);
+      res.status(500).json({ message: "Failed to assign the file" });
+    }
+  });
+
+  // Search engines: a short robots file and a sitemap of the public pages in both languages.
+  app.get("/robots.txt", (_req, res) => {
+    res.type("text/plain").send(["User-agent: *", "Allow: /", "Disallow: /admin", "Disallow: /api/", "Disallow: /kit/", "Disallow: /sign/", "Disallow: /my-claims", "", `Sitemap: ${appUrl()}/sitemap.xml`].join("\n"));
+  });
+  app.get("/sitemap.xml", (_req, res) => {
+    const base = appUrl();
+    const pages = ["/", "/pricing", "/appr-guide", "/privacy", "/terms", "/legal/dataRetention", "/legal/poa"];
+    const urls = pages.map((p) => `  <url><loc>${base}${p}</loc><xhtml:link rel="alternate" hreflang="fr-CA" href="${base}${p}?lang=fr"/><xhtml:link rel="alternate" hreflang="en-CA" href="${base}${p}?lang=en"/><changefreq>monthly</changefreq></url>`);
+    res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>`);
+  });
+
   app.get("/api/admin/users", isSeniorAdmin, async (_req, res) => {
     try {
       const users = await storage.getAllUsers();
@@ -1154,6 +1213,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       documents: (claim.documentsUrls ?? []).length,
       poaSigned: claim.poaSigned,
       poaSignUrl: claim.poaSigned ? null : signPoaUrl(claim.claimId),
+      mandateKept: !!claim.poaSigned && claim.serviceLevel !== "kit",
     };
   };
 
@@ -1176,7 +1236,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!claim) return res.status(404).json({ message: "Claim not found" });
       if (!allowed) return res.status(403).json({ message: "This link is not valid for this claim" });
       const pricing = pricingConfig();
-      let updated = claim.serviceLevel === "kit" ? claim : await storage.updateClaim(claim.id, { serviceLevel: "kit" });
+      // A passenger who already signed the mandate keeps it: the kit is a courtesy copy, not a change of path.
+      const switchToKit = claim.serviceLevel !== "kit" && !claim.poaSigned;
+      let updated = switchToKit ? await storage.updateClaim(claim.id, { serviceLevel: "kit" }) : claim;
+      if (!switchToKit && claim.poaSigned && claim.serviceLevel !== "kit") {
+        await storage.addClaimEvent({ claimId: claim.id, type: "system", message: "Passenger opened the kit while mandated; mandate kept, kit provided as a courtesy" });
+      }
       if (pricing.kitRequiresPayment && !updated.kitPaidAt) {
         if (!isStripeConfigured()) {
           return res.status(503).json({ message: "Online payment is not available yet. Write to us and we will send the kit by email.", code: "PAYMENTS_NOT_CONFIGURED" });
@@ -1186,7 +1251,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         await storage.addClaimEvent({ claimId: claim.id, type: "payment", message: "Kit payment link created", metadata: { sessionId: session.id } });
         return res.json({ ...kitStatus(updated), paymentUrl: session.url });
       }
-      if (claim.serviceLevel !== "kit") {
+      if (switchToKit) {
         await storage.addClaimEvent({ claimId: claim.id, type: "system", message: "Passenger chose the self-serve kit" });
         void sendStageEmail(updated, "kit_ready");
       }
@@ -1308,7 +1373,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         timestamp: new Date().toISOString(),
         ipAddress: req.ip,
         userAgent: req.get("User-Agent"),
-        documentVersion: "1.0",
+        documentVersion: LEGAL_VERSION,
         agreed: false,
       });
       res.redirect("/unsubscribed?ok=1");

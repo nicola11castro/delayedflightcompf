@@ -49,6 +49,19 @@ export class EmailService {
     attachments?: { filename: string; content: Buffer; contentType?: string }[];
   }): Promise<boolean> {
     if (!this.transporter) {
+      // Local QA: with EMAIL_PREVIEW_DIR set, every email that would have gone
+      // out is written there as .html and .txt so the team can read it.
+      const previewDir = process.env.EMAIL_PREVIEW_DIR;
+      if (previewDir) {
+        const fs = await import("node:fs/promises");
+        const path = await import("node:path");
+        await fs.mkdir(previewDir, { recursive: true });
+        const base = `${Date.now()}-${mail.subject.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 60)}`;
+        await fs.writeFile(path.join(previewDir, `${base}.html`), mail.html);
+        await fs.writeFile(path.join(previewDir, `${base}.txt`), mail.text);
+        console.log(`[email] previewed "${mail.subject}" -> ${path.join(previewDir, base + ".html")} (SMTP not configured)`);
+        return false;
+      }
       console.log(`[email] skipped "${mail.subject}" -> ${mail.to} (SMTP not configured)`);
       return false;
     }

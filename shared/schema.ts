@@ -114,6 +114,8 @@ export const claims = pgTable("claims", {
   smallClaimsFiledAt: timestamp("small_claims_filed_at"),
   airlineRefusedAt: timestamp("airline_refused_at"),
   teamReminderAt: timestamp("team_reminder_at"),
+  /** team member following the file (users.id); shown to the passenger by first name */
+  assignedTo: varchar("assigned_to"),
   // Commission collection
   paymentStatus: text("payment_status").default("none"), // none | link_sent | paid
   paymentLinkUrl: text("payment_link_url"),

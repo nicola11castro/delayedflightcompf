@@ -9,7 +9,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useLang, useDynamicT } from "@/i18n";
 import { apiRequest } from "@/lib/queryClient";
-import { getStatusIcon } from "@/components/claim-status";
+import { getStatusIcon, type PublicClaimView } from "@/components/claim-status";
+import { ClaimTimeline } from "@/components/claim-timeline";
+import type { TranslationKey } from "@/i18n/en";
 import type { Claim } from "@shared/schema";
 import { FolderOpen, MailWarning, Plus, PenTool, Download, CreditCard, CheckCircle, BookOpen, Scale } from "lucide-react";
 
@@ -20,7 +22,7 @@ export default function MyClaims() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  type MyClaim = Claim & { poaSignUrl?: string | null };
+  type MyClaim = Claim & { poaSignUrl?: string | null; kitUrl?: string | null; view?: PublicClaimView };
   const { data: claims = [], isLoading: claimsLoading } = useQuery<MyClaim[]>({
     queryKey: ["/api/my-claims"],
     enabled: isAuthenticated,
@@ -111,10 +113,13 @@ export default function MyClaims() {
                       {(claim.documentsUrls?.length ?? 0) > 0 && (
                         <p className="text-sm text-muted-foreground">{t("my.documents", { n: claim.documentsUrls!.length })}</p>
                       )}
-                      {(claim.airlineDeadlineAt || claim.ctaFiledAt) && (
-                        <p className="text-sm text-muted-foreground">
-                          {claim.ctaFiledAt ? t("my.escalated") : `${t("my.airlineDeadline")} ${formatDate(claim.airlineDeadlineAt)}`}
-                        </p>
+                      {claim.view && (
+                        <details className="group surface p-3">
+                          <summary className="cursor-pointer text-sm font-medium list-none">
+                            {t("tl.title")} <span className="text-muted-foreground font-normal group-open:hidden">· {t(`tl.next.${claim.view.timeline.next}` as TranslationKey, { date: formatDate(claim.view.timeline.deadline ?? undefined) })}</span>
+                          </summary>
+                          <div className="mt-3"><ClaimTimeline view={{ timeline: claim.view.timeline, handledBy: claim.view.handledBy }} compact /></div>
+                        </details>
                       )}
                       <div className="flex flex-wrap gap-2 items-center">
                         <Badge variant="secondary">{claim.serviceLevel === "kit" ? t("my.serviceKit") : t("my.serviceManaged")}</Badge>

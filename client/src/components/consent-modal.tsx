@@ -1,10 +1,10 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useLang } from "@/i18n";
-import type { TranslationKey } from "@/i18n/en";
+import { legalDocument, type LegalDocType } from "@shared/legal";
 
-export type ConsentDocumentType = "terms" | "privacy" | "dataRetention" | "poa" | "emailMarketing";
+export type ConsentDocumentType = LegalDocType;
 
 interface ConsentModalProps {
   isOpen: boolean;
@@ -12,22 +12,36 @@ interface ConsentModalProps {
   documentType: ConsentDocumentType;
 }
 
-/** Shows a consent document in the current language. The text lives in the i18n dictionaries. */
+/** Shows a legal document in the current language, from the same source as the public pages. */
 export function ConsentModal({ isOpen, onClose, documentType }: ConsentModalProps) {
-  const { t } = useLang();
-  const title = t(`consent.docTitle.${documentType}` as TranslationKey);
-  const content = t(`consent.doc.${documentType}` as TranslationKey);
+  const { t, lang } = useLang();
+  const doc = legalDocument(documentType, lang);
+  const pagePath = documentType === "privacy" ? "/privacy" : documentType === "terms" ? "/terms" : `/legal/${documentType}`;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[80vh] card-soft">
+      <DialogContent className="max-w-3xl max-h-[85vh] card-soft">
         <DialogHeader>
-          <DialogTitle className="text-lg font-bold">{title}</DialogTitle>
+          <DialogTitle className="text-lg font-bold">{doc.title}</DialogTitle>
+          <DialogDescription>{doc.summary} · {t("legal.version", { v: doc.version, d: doc.updated })}</DialogDescription>
         </DialogHeader>
-        <ScrollArea className="mt-4 h-[60vh] surface p-4">
-          <div className="whitespace-pre-wrap text-sm font-mono">{content}</div>
+        <ScrollArea className="mt-2 h-[55vh] surface p-4">
+          <div className="space-y-5 pr-3">
+            {doc.sections.map((section) => (
+              <section key={section.heading}>
+                <h3 className="font-semibold mb-1.5">{section.heading}</h3>
+                {section.paragraphs?.map((p, i) => <p key={i} className="text-sm leading-relaxed mb-2">{p}</p>)}
+                {section.bullets && (
+                  <ul className="list-disc pl-5 space-y-1">
+                    {section.bullets.map((b, i) => <li key={i} className="text-sm leading-relaxed">{b}</li>)}
+                  </ul>
+                )}
+              </section>
+            ))}
+          </div>
         </ScrollArea>
-        <div className="flex justify-end mt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 mt-3">
+          <a href={pagePath} target="_blank" rel="noreferrer" className="text-sm underline text-muted-foreground">{t("legal.openPage")}</a>
           <Button onClick={onClose} className="btn-primary">{t("consent.close")}</Button>
         </div>
       </DialogContent>

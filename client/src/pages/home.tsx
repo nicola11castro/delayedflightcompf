@@ -7,9 +7,27 @@ import { ClaimStatus } from "@/components/claim-status";
 import { FaqSection } from "@/components/faq-section";
 import { Footer } from "@/components/footer";
 import { useLang } from "@/i18n";
+import { useSeo, organizationJsonLd } from "@/components/seo";
 
 export default function Home() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  useSeo({
+    title: t("seo.home.title"),
+    description: t("seo.home.desc"),
+    path: "/",
+    jsonLd: [
+      organizationJsonLd(lang),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: (["1", "2", "3", "4", "5", "6"] as const).map((n) => ({
+          "@type": "Question",
+          name: t(`faq.q${n}` as const),
+          acceptedAnswer: { "@type": "Answer", text: t(`faq.a${n}` as const) },
+        })),
+      },
+    ],
+  });
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Navigation />

@@ -55,7 +55,7 @@ export default function ResetPassword() {
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="w-full max-w-md card-soft">
         <CardHeader className="text-center">
-          <CardTitle className="flex items-center justify-center gap-2"><KeyRound className="h-6 w-6" />{t("auth.resetTitle")}</CardTitle>
+          <CardTitle as="h1" className="flex items-center justify-center gap-2"><KeyRound className="h-6 w-6" />{t("auth.resetTitle")}</CardTitle>
           <p className="text-sm text-muted-foreground">{t("auth.resetLead")}</p>
         </CardHeader>
         <CardContent>

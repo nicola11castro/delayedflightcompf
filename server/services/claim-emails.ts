@@ -34,9 +34,11 @@ function money(value?: string | null): string {
 function copyFor(claim: Claim, stage: ClaimStage, extras: { paymentLink?: string } = {}): StageCopy {
   const fr = claim.language === "fr";
   const id = claim.claimId;
+  const kit = claim.serviceLevel === "kit";
   const comp = money(claim.compensationAmount);
-  const fee = money(claim.commissionAmount);
-  const net = claim.compensationAmount && claim.commissionAmount ? money(String(Number(claim.compensationAmount) - Number(claim.commissionAmount))) : "";
+  // On the self-serve kit the passenger keeps everything: never quote a fee.
+  const fee = kit ? "" : money(claim.commissionAmount);
+  const net = !kit && claim.compensationAmount && claim.commissionAmount ? money(String(Number(claim.compensationAmount) - Number(claim.commissionAmount))) : "";
   const track = `${appUrl()}/my-claims`;
   const needsReview = claim.eligibilityValidation?.needsReview;
 
@@ -48,7 +50,7 @@ function copyFor(claim: Claim, stage: ClaimStage, extras: { paymentLink?: string
             intro: `Nous avons bien reçu votre réclamation pour le vol ${claim.flightNumber} du ${claim.flightDate}.`,
             body: [
               `Votre numéro de réclamation est ${id}. Conservez-le : il figure dans chacun de nos courriels.`,
-              comp ? `Indemnisation RPPA estimée : ${comp}. Notre commission de 15 % (${fee}) n'est prélevée que si vous gagnez.` : `Nous vérifierons l'admissibilité auprès de la compagnie avant de confirmer un montant.`,
+              comp ? `Indemnisation RPPA estimée : ${comp} par passager. Si vous nous confiez le dossier, nos honoraires de 15 % (${fee}) ne sont prélevés que si vous êtes payé; avec la trousse autonome, vous gardez 100 %.` : `Nous vérifierons l'admissibilité auprès de la compagnie avant de confirmer un montant.`,
               needsReview ? `La cause de la perturbation sera confirmée auprès de la compagnie.` : ``,
               claim.poaSigned ? `` : `Prochaine étape : signez la procuration pour que nous puissions agir en votre nom.`,
             ],
@@ -59,7 +61,7 @@ function copyFor(claim: Claim, stage: ClaimStage, extras: { paymentLink?: string
             intro: `We have received your claim for flight ${claim.flightNumber} on ${claim.flightDate}.`,
             body: [
               `Your Claim ID is ${id}. Keep it: we quote it in every email.`,
-              comp ? `Estimated APPR compensation: ${comp}. Our 15% commission (${fee}) is only collected if you win.` : `We will confirm eligibility with the airline before confirming an amount.`,
+              comp ? `Estimated APPR compensation: ${comp} per passenger. If you hand us the file, our 15% fee (${fee}) is only collected once you are paid; with the self-serve kit you keep 100%.` : `We will confirm eligibility with the airline before confirming an amount.`,
               needsReview ? `The cause of the disruption will be confirmed with the airline.` : ``,
               claim.poaSigned ? `` : `Next step: sign the Power of Attorney so we can act on your behalf.`,
             ],
@@ -70,13 +72,13 @@ function copyFor(claim: Claim, stage: ClaimStage, extras: { paymentLink?: string
         ? {
             subject: `Réclamation transmise à la compagnie – ${id}`,
             intro: `Nous avons transmis votre réclamation à la compagnie aérienne.`,
-            body: [`En vertu du RPPA, elle dispose de 30 jours pour répondre. Nous vous écrirons dès que nous aurons une réponse, ou si nous devons porter le dossier à l'Office des transports du Canada.`],
+            body: [`En vertu du RPPA, elle dispose de 30 jours pour répondre. Nous vous écrirons dès que nous aurons une réponse. Si elle refuse ou ne répond pas, nous vous proposerons la suite : les petites créances du Québec (plus rapides) ou une plainte à l'Office des transports du Canada.`],
             action: { label: "Suivre ma réclamation", url: track },
           }
         : {
             subject: `Claim sent to the airline – ${id}`,
             intro: `We have sent your claim to the airline.`,
-            body: [`Under the APPR the airline has 30 days to respond. We will write as soon as we hear back, or if we need to escalate to the Canadian Transportation Agency.`],
+            body: [`Under the APPR the airline has 30 days to respond. We will write as soon as we hear back. If it refuses or stays silent, we will propose the next step: Québec small claims (the faster route) or a complaint to the Canadian Transportation Agency.`],
             action: { label: "Track my claim", url: track },
           };
     case "escalated":
@@ -98,13 +100,13 @@ function copyFor(claim: Claim, stage: ClaimStage, extras: { paymentLink?: string
         ? {
             subject: `Bonne nouvelle : réclamation approuvée – ${id}`,
             intro: `La compagnie a accepté votre réclamation.`,
-            body: [comp ? `Montant accordé : ${comp}. Notre commission de 15 % : ${fee}. Vous recevrez ${net}.` : ``, `Nous vous écrirons dès que le paiement sera traité.`],
+            body: [comp ? (net ? `Montant accordé : ${comp}. Nos honoraires de 15 % : ${fee}. Vous recevrez ${net}.` : `Montant accordé : ${comp}. Avec la trousse autonome, tout vous revient.`) : ``, `Nous vous écrirons dès que le paiement sera traité.`],
             action: { label: "Suivre ma réclamation", url: track },
           }
         : {
             subject: `Good news: claim approved – ${id}`,
             intro: `The airline has accepted your claim.`,
-            body: [comp ? `Amount awarded: ${comp}. Our 15% commission: ${fee}. You will receive ${net}.` : ``, `We will write again as soon as payment is processed.`],
+            body: [comp ? (net ? `Amount awarded: ${comp}. Our 15% fee: ${fee}. You will receive ${net}.` : `Amount awarded: ${comp}. With the self-serve kit, all of it is yours.`) : ``, `We will write again as soon as payment is processed.`],
             action: { label: "Track my claim", url: track },
           };
     case "rejected":
@@ -124,12 +126,12 @@ function copyFor(claim: Claim, stage: ClaimStage, extras: { paymentLink?: string
         ? {
             subject: `Paiement complété – ${id}`,
             intro: `Votre dossier est clos : l'indemnisation a été versée.`,
-            body: [net ? `Après notre commission de 15 % (${fee}), vous recevez ${net}.` : ``, `Merci d'avoir fait confiance à ${BRAND_NAME}.`],
+            body: [net ? `Après nos honoraires de 15 % (${fee}), vous recevez ${net}.` : ``, `Merci d'avoir fait confiance à ${BRAND_NAME}.`],
           }
         : {
             subject: `Payment complete – ${id}`,
             intro: `Your claim is closed: the compensation has been paid.`,
-            body: [net ? `After our 15% commission (${fee}), you receive ${net}.` : ``, `Thank you for trusting ${BRAND_NAME}.`],
+            body: [net ? `After our 15% fee (${fee}), you receive ${net}.` : ``, `Thank you for trusting ${BRAND_NAME}.`],
           };
     case "payment_link":
       return fr
@@ -178,35 +180,37 @@ function copyFor(claim: Claim, stage: ClaimStage, extras: { paymentLink?: string
         ? {
             subject: `Procuration signée – ${id}`,
             intro: `Merci! Votre procuration est signée et jointe à ce courriel.`,
-            body: [`Nous pouvons maintenant agir en votre nom auprès de la compagnie. Vous pouvez révoquer cette procuration en tout temps avec un préavis de 7 jours à ${SUPPORT_EMAIL}.`],
+            body: [`Nous pouvons maintenant agir en votre nom auprès de la compagnie. Vous pouvez révoquer ce mandat en tout temps par courriel à ${SUPPORT_EMAIL}; les règles sont dans nos Conditions d'utilisation.`],
             action: { label: "Suivre ma réclamation", url: track },
           }
         : {
             subject: `Power of Attorney signed – ${id}`,
             intro: `Thank you! Your Power of Attorney is signed and attached to this email.`,
-            body: [`We can now act on your behalf with the airline. You can revoke it at any time with 7 days notice to ${SUPPORT_EMAIL}.`],
+            body: [`We can now act on your behalf with the airline. You can revoke it at any time by email to ${SUPPORT_EMAIL}; the rules are in our Terms of Service.`],
             action: { label: "Track my claim", url: track },
           };
   }
 }
 
-function render(claim: Claim, copy: StageCopy) {
+function render(claim: Claim, copy: StageCopy, handler?: string | null) {
   const fr = claim.language === "fr";
   const greeting = fr ? `Bonjour ${claim.passengerName},` : `Dear ${claim.passengerName},`;
-  const closing = fr ? `Cordialement,<br>L'équipe ${BRAND_NAME}` : `Best regards,<br>The ${BRAND_NAME} Team`;
+  const closing = handler
+    ? fr ? `Cordialement,<br>${handler}, pour ${BRAND_NAME}<br><span style="font-size:12px;color:#666;">Je suis la personne qui suit votre dossier. Répondez à ce courriel pour me joindre.</span>` : `Best regards,<br>${handler}, for ${BRAND_NAME}<br><span style="font-size:12px;color:#666;">I am the person following your file. Reply to this email to reach me.</span>`
+    : fr ? `Cordialement,<br>L'équipe ${BRAND_NAME}` : `Best regards,<br>The ${BRAND_NAME} Team`;
   const paragraphs = copy.body.filter(Boolean);
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
       <p>${greeting}</p>
       <p><strong>${copy.intro}</strong></p>
       ${paragraphs.map((line) => `<p>${line}</p>`).join("")}
-      ${copy.action ? `<p><a href="${copy.action.url}" style="display:inline-block;padding:10px 16px;background:#000080;color:#fff;text-decoration:none;">${copy.action.label}</a></p>` : ""}
+      ${copy.action ? `<p><a href="${copy.action.url}" style="display:inline-block;padding:10px 16px;background:#1d5a74;color:#fff;text-decoration:none;border-radius:999px;">${copy.action.label}</a></p>` : ""}
       <p style="font-size:12px;color:#666;">${fr ? "Numéro de réclamation" : "Claim ID"}: ${claim.claimId}</p>
       <p>${closing}</p>
     </div>`;
-  const text = [greeting, "", copy.intro, ...paragraphs, copy.action ? `${copy.action.label}: ${copy.action.url}` : "", `${fr ? "Numéro de réclamation" : "Claim ID"}: ${claim.claimId}`, "", closing.replace("<br>", "\n")]
+  const text = [greeting, "", copy.intro, ...paragraphs, copy.action ? `${copy.action.label}: ${copy.action.url}` : "", `${fr ? "Numéro de réclamation" : "Claim ID"}: ${claim.claimId}`, "", closing.replace(/<br>/g, "\n")]
     .filter((line) => line !== undefined)
-    .join("\n");
+    .join("\n").replace(/<[^>]+>/g, "");
   return { subject: copy.subject, html, text };
 }
 
@@ -217,7 +221,11 @@ export async function sendStageEmail(
   options: { actorEmail?: string | null; paymentLink?: string; attachments?: { filename: string; content: Buffer; contentType?: string }[] } = {},
 ): Promise<boolean> {
   const copy = copyFor(claim, stage, { paymentLink: options.paymentLink });
-  const mail = render(claim, copy);
+  let handler: string | null = null;
+  if (claim.assignedTo) {
+    try { handler = (await storage.getUser(claim.assignedTo))?.firstName?.trim() || null; } catch { /* no signature then */ }
+  }
+  const mail = render(claim, copy, handler);
   let sent = false;
   try {
     sent = await emailService.sendMail({ to: claim.email, ...mail, attachments: options.attachments });

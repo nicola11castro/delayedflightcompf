@@ -10,7 +10,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { CLAIM_STATUSES, type Claim, type ClaimEvent } from "@shared/schema";
 import { delayReasons } from "@shared/appr";
-import { ArrowLeft, Mail, FileText, PenTool, CreditCard, AlertTriangle, Send, StickyNote } from "lucide-react";
+import { ArrowLeft, Mail, FileText, PenTool, CreditCard, AlertTriangle, Send, StickyNote, UserRound } from "lucide-react";
+
+interface TeamMember { id: string; firstName: string | null; lastName: string | null; role: string; open: number }
 
 interface FlightCase { cause?: string | null; causeStatus?: string | null; notes?: string | null; updatedBy?: string | null; updatedAt?: string }
 interface ClaimDetail extends Claim {
@@ -52,6 +54,8 @@ export default function AdminClaim() {
   });
 
   const addNote = useMutation({ mutationFn: async () => (await apiRequest("POST", `/api/admin/claims/${id}/notes`, { message: note })).json(), ...run("Note added"), onSuccess: () => { setNote(""); refresh(); } });
+  const { data: team } = useQuery<TeamMember[]>({ queryKey: ["/api/admin/team"] });
+  const assign = useMutation({ mutationFn: async (userId: string | null) => (await apiRequest("PATCH", `/api/admin/claims/${id}/assign`, { userId })).json(), ...run("Assignment updated") });
   const changeStatus = useMutation({ mutationFn: async () => (await apiRequest("PATCH", `/api/admin/claims/${id}/status`, { status, notes: statusNote || undefined })).json(), ...run("Status updated"), onSuccess: () => { setStatus(""); setStatusNote(""); refresh(); } });
   const emailAirline = useMutation({ mutationFn: async () => (await apiRequest("POST", `/api/admin/claims/${id}/email-airline`)).json(), ...run("Claim letter") });
   const escalate = useMutation({ mutationFn: async () => (await apiRequest("POST", `/api/admin/claims/${id}/escalate`, { path: escalationPath, reference: ctaRef || undefined })).json(), ...run("Escalation") });
@@ -98,6 +102,14 @@ export default function AdminClaim() {
             <div>Compensation <strong>{money(claim.compensationAmount)}</strong></div>
             <div>Commission <strong>{money(claim.commissionAmount)}</strong></div>
             <div>Submitted {date(claim.createdAt)}</div>
+            <label className="flex items-center justify-end gap-2 pt-1">
+              <UserRound className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+              <span className="text-muted-foreground">Handled by</span>
+              <select className="input-soft text-xs" value={claim.assignedTo ?? ""} onChange={(e) => assign.mutate(e.target.value || null)} disabled={assign.isPending} aria-label="Team member following this file">
+                <option value="">Unassigned</option>
+                {(team ?? []).map((m) => <option key={m.id} value={m.id}>{m.firstName ?? m.id} {m.lastName ? m.lastName[0] + "." : ""} · {m.open} open</option>)}
+              </select>
+            </label>
           </div>
         </div>
 
@@ -130,7 +142,7 @@ export default function AdminClaim() {
                 {!closed && (claim.airlineRefusedAt || claim.lifecycle.canEscalate) && (
                   <div className="flex flex-col gap-2 surface p-2">
                     <div className="flex gap-2 items-center">
-                      <select className="input-soft text-xs" value={escalationPath} onChange={(e) => setEscalationPath(e.target.value as "cta" | "small_claims")}>
+                      <select className="input-soft text-xs" aria-label="Escalation path" value={escalationPath} onChange={(e) => setEscalationPath(e.target.value as "cta" | "small_claims")}>
                         <option value="small_claims">Québec small claims (months)</option>
                         <option value="cta">CTA complaint (years)</option>
                       </select>
@@ -159,7 +171,7 @@ export default function AdminClaim() {
               <p className="text-xs text-muted-foreground">Shared with every passenger on this flight. <Link href="/admin#flights" className="underline">All flights</Link></p>
               {(() => { const current = fc ?? { cause: claim.flightCase?.cause ?? "", causeStatus: claim.flightCase?.causeStatus ?? "unknown", notes: claim.flightCase?.notes ?? "" }; return (
                 <>
-                  <select className="input-soft text-xs w-full" value={current.causeStatus} onChange={(e) => setFc({ ...current, causeStatus: e.target.value })}>
+                  <select className="input-soft text-xs w-full" aria-label="Cause status for this flight" value={current.causeStatus} onChange={(e) => setFc({ ...current, causeStatus: e.target.value })}>
                     <option value="unknown">Cause unknown</option>
                     <option value="admissible">Within airline control (compensable)</option>
                     <option value="contested">Airline claims exemption, we contest</option>
@@ -189,7 +201,7 @@ export default function AdminClaim() {
 
             <div className="card-soft text-sm space-y-2">
               <h3 className="font-bold">Change status</h3>
-              <select className="input-soft text-xs w-full" value={status} onChange={(e) => setStatus(e.target.value)}>
+              <select className="input-soft text-xs w-full" aria-label="New status" value={status} onChange={(e) => setStatus(e.target.value)}>
                 <option value="">Select new status...</option>
                 {CLAIM_STATUSES.filter((s) => s !== claim.status).map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
@@ -209,7 +221,7 @@ export default function AdminClaim() {
                 <div className="flex items-center gap-2"><PenTool className="h-3 w-3" />POA: {claim.poaSigned ? `signed ${date(claim.poaSignedAt)}` : "not signed"}</div>
                 {claim.poaSigned && claim.poaDocumentUrl && <a href={claim.poaDocumentUrl} target="_blank" rel="noreferrer" className="underline text-xs">Open signed POA</a>}
                 {!claim.poaSigned && claim.poaSignUrl && (
-                  <div className="text-xs mt-1">Signing link: <input readOnly value={claim.poaSignUrl} className="input-soft text-xs w-full" onFocus={(e) => e.currentTarget.select()} /></div>
+                  <div className="text-xs mt-1">Signing link: <input readOnly aria-label="Mandate signing link" value={claim.poaSignUrl} className="input-soft text-xs w-full" onFocus={(e) => e.currentTarget.select()} /></div>
                 )}
               </div>
               <div className="pt-2">

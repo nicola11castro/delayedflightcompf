@@ -9,6 +9,8 @@ const STORAGE_KEY = "lang";
 
 function detectLanguage(): Language {
   if (typeof window === "undefined") return "en";
+  const fromUrl = new URLSearchParams(window.location.search).get("lang");
+  if (fromUrl === "en" || fromUrl === "fr") return fromUrl;
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored === "en" || stored === "fr") return stored;

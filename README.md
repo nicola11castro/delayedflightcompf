@@ -145,10 +145,12 @@ On hosts with ephemeral disks (Railway/Render without a volume) uploaded documen
 - [Full-experience audit (4 Dec 2026)](docs/audit-2026-12-04/README.md): every passenger and team screen tested in a real browser, findings, fixes, and the checklist of what is still needed to operate.
 - [Visual and copy redesign (4 Dec 2026)](docs/redesign-2026-12-04/README.md): the new design system, the rebuilt home page, the rewritten EN/FR copy, with before/after screenshots.
 - [Workflow tests, audits and product optimization (4 Dec 2026)](docs/optimization-2026-12-04/README.md): 43 API workflow checks, the browser journey, security hardening (headers, rate limits), accessibility to zero violations, the one-year deadline gate, and the two research briefs (law and market) behind the copy changes.
+- [Experience, legal and marketing review (6 Dec 2026)](docs/experience-2026-12-06/README.md): the product after the build round (public legal pages, timeline tracker, named person on the file, kit-after-mandate rule, SEO foundations, code splitting, test suite in repo and CI), with screenshots, the business model with its assumptions, the competition, a legal compliance checklist and the launch marketing plan.
 
 ## Known gaps
 
 - Uploaded documents live on local disk (see above).
 - Payments tab is derived from approved/paid claims; there is no separate ledger beyond the claim event log.
-- No automatic reminder when an airline deadline passes; the dashboard flags it as overdue, but nobody is emailed.
-- Legal text exists twice (server `consent-manager.ts` for the generated documents, client `consent-modal.tsx` for the on-screen modals) and should be unified.
+- Prices for the self-serve kit and the escalation step are not set yet; the site says "to be announced" and the kit is free until a price is configured.
+- SMTP, Stripe and flight-data credentials are not configured: emails are logged (or written to `EMAIL_PREVIEW_DIR`), payments are manual, flight data is entered by the team.
+- The legal texts in `shared/legal.ts` were written to fit Québec and federal rules but have not been reviewed by a lawyer; the business is not registered yet (`BUSINESS_NEQ` is empty).

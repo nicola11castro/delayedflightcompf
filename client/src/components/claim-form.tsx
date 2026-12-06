@@ -218,7 +218,6 @@ export function ClaimForm() {
     }
     if (currentStep < TOTAL_STEPS) {
       setCurrentStep(currentStep + 1);
-      window.dispatchEvent(new CustomEvent("clippyTrigger", { detail: { trigger: `step-${currentStep + 1}`, context: "claim-form" } }));
     }
   };
 
@@ -409,10 +408,7 @@ export function ClaimForm() {
                           <FormItem>
                             <FormLabel>{t("claim.delayReason")}</FormLabel>
                             <FormControl>
-                              <Select onValueChange={(value) => {
-                                field.onChange(value);
-                                window.dispatchEvent(new CustomEvent("clippyTrigger", { detail: { context: "claim-form", data: { delayReason: value, flightNumber: form.getValues("flightNumber") } } }));
-                              }} value={field.value || ""}>
+                              <Select onValueChange={field.onChange} value={field.value || ""}>
                                 <SelectTrigger aria-label={t("claim.delayReason")}><SelectValue placeholder={t("claim.selectReason")} /></SelectTrigger>
                                 <SelectContent>
                                   {delayReasons.map((reason) => (

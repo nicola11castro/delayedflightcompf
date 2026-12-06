@@ -82,7 +82,7 @@ export default function Register() {
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="w-full max-w-2xl card-soft">
         <CardHeader className="text-center">
-          <CardTitle className="flex items-center justify-center gap-2">
+          <CardTitle as="h1" className="flex items-center justify-center gap-2">
             <UserPlus className="h-6 w-6" />
             {t("auth.registerTitle")}
           </CardTitle>
