@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { filingLimitFor } from "@shared/appr";
 import { Toaster } from "@/components/ui/toaster";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
@@ -334,6 +335,7 @@ function AdminDashboardContent() {
                           <td className="font-mono">
                             <Link href={`/admin/claims/${claim.id}`} className="underline">{claim.claimId}</Link>
                             {isOverdue(claim) && <Badge variant="destructive" className="ml-2">Overdue</Badge>}
+                            {(() => { const f = filingLimitFor(claim.flightDate); const open_ = !["paid", "rejected"].includes(claim.status); return f.urgent && open_ ? <Badge variant="destructive" className="ml-2" title={`One-year limit ${f.limit}`}>Limit in {f.daysLeft}d</Badge> : f.expired && open_ ? <Badge variant="outline" className="ml-2">Limit passed</Badge> : null; })()}
                             {claim.triageTier && <Badge variant={claim.triageTier === "strong" ? "default" : claim.triageTier === "ineligible" ? "destructive" : "secondary"} className="ml-2">{claim.triageTier}{(claim.partySize ?? 1) > 1 ? ` ×${claim.partySize}` : ""}</Badge>}
                           </td>
                           <td>{claim.passengerName}</td>

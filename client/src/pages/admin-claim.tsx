@@ -97,6 +97,7 @@ export default function AdminClaim() {
             <div>{claim.passengerName} · <a href={`mailto:${claim.email}`} className="underline">{claim.email}</a> · {claim.language?.toUpperCase()}</div>
             <div>{claim.flightNumber} on {claim.flightDate} · {claim.departureAirport} → {claim.arrivalAirport} · {claim.issueType} · {claim.delayDuration}h</div>
             <div>Reason: {reasonLabel}{claim.mealVouchers ? ` · Vouchers: ${claim.mealVouchers}` : ""}</div>
+            {claim.airlineReasonText && <div className="surface p-2 text-xs"><strong>Airline's own words:</strong> « {claim.airlineReasonText} »</div>}
             <div className="text-xs text-muted-foreground">{claim.eligibilityValidation?.reason}</div>
           </div>
           <div className="text-sm space-y-1 text-right">

@@ -69,6 +69,7 @@ export const claims = pgTable("claims", {
   issueType: text("issue_type").notNull(), // delayed, cancelled, denied-boarding, missed-connection
   delayDuration: text("delay_duration"), // 3-6, 6-9, 9+
   delayReason: text("delay_reason"),
+  airlineReasonText: text("airline_reason_text"), // the airline's exact words, copied by the passenger
   mealVouchers: text("meal_vouchers"), // CAD amount of meal vouchers received
   boardingPassUrl: text("boarding_pass_url"),
   documentsUrls: jsonb("documents_urls").$type<string[]>().default([]),
@@ -238,6 +239,7 @@ export const insertClaimSchema = createInsertSchema(claims).omit({
   language: true,
   poaSignedAt: true,
   flightData: true,
+  airlineReasonText: true,
   partySize: true,
   triage: true,
   triageTier: true,

@@ -16,7 +16,7 @@ export async function renderSmallClaimsPdf(claim: Claim, events: ClaimEvent[]): 
   const fr = claim.language === "fr";
   const doc = await PdfDoc.create();
   const airline = getAirlineByFlightNumber(claim.flightNumber)?.name ?? claim.flightNumber.slice(0, 2);
-  const reasonLabel = claim.delayReason === "unknown" ? "" : delayReasons.find((r) => r.value === claim.delayReason)?.label ?? claim.delayReason ?? "";
+  const reasonLabel = claim.airlineReasonText?.trim() ? `« ${claim.airlineReasonText.trim().replace(/\s+/g, " ").slice(0, 400)} »` : claim.delayReason === "unknown" ? "" : delayReasons.find((r) => r.value === claim.delayReason)?.label ?? claim.delayReason ?? "";
   const amount = claim.compensationAmount ? Number(claim.compensationAmount) : 0;
   const denied = claim.issueType === "denied-boarding";
   const section = denied ? "20" : "19";

@@ -227,3 +227,10 @@ Preferred communication style: Simple, everyday language.
 - Small-claims file notes art. 542 self-representation, mandatory mediation ≤ $5,000, 2026 fees.
 - Tests: `tests/unit/letters.test.ts`, API suite 48 checks, a11y 46 states (refused kit page added). Report: `docs/strength-audit-2026-12-06/README.md`.
 
+## 2026-12-06 — Intake evidence, measured delay, one-year urgency
+- `claims.airline_reason_text` (boot migration): the airline's exact words from intake, quoted in the demand letter and small-claims statement, shown on the team claim page.
+- Free check passes `providerDelayMinutes` to the form; the form warns under 3h (connection question) and on a band mismatch, confirms on a match.
+- Demand letter states the provider's arrival time and delay when `flightData` exists.
+- `filingLimitFor(flightDate)` in `shared/appr.ts`: limit, daysLeft, urgent (<30d), expired. Shown on the form, kit, tracker (`filingLimit`, `daysToFilingLimit`, `filingUrgent` on the status API) and as a dashboard badge.
+- Tests: unit 10, API 51. Report §3b in `docs/strength-audit-2026-12-06/README.md`.
+

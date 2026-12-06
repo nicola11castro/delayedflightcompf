@@ -31,6 +31,8 @@ export interface ClaimPrefill {
   delayDuration?: string;
   passengerName?: string;
   issueType?: string;
+  /** provider-measured delay in minutes, as text (the event carries strings) */
+  providerDelayMinutes?: string;
 }
 
 export function prefillClaimForm(prefill: ClaimPrefill) {
@@ -65,6 +67,7 @@ export function FlightCheck() {
       arrivalAirport: result?.arrivalIata ? `${result.arrivalAirport ?? ""} (${result.arrivalIata})`.trim() : undefined,
       delayDuration: result?.delayBand ?? undefined,
       issueType: result?.status === "cancelled" ? "cancelled" : "delayed",
+      providerDelayMinutes: result?.delayMinutes != null ? String(result.delayMinutes) : undefined,
     });
   };
 

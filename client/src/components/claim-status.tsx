@@ -14,6 +14,11 @@ export interface PublicClaimView {
   passengerFirstName: string;
   flightNumber: string;
   flightDate: string;
+  filingLimit?: string;
+  daysToFilingLimit?: number;
+  filingUrgent?: boolean;
+  airlineContactedAt?: string | null;
+  paidAt?: string | null;
   departureAirport: string;
   arrivalAirport: string;
   issueType: string;
@@ -106,6 +111,9 @@ export function ClaimStatus() {
                       <div className="text-sm text-muted-foreground">
                         {claim.passengerFirstName} · {claim.flightNumber} · {claim.flightDate} · {claim.departureAirport} → {claim.arrivalAirport}
                       </div>
+                      {claim.filingUrgent && !claim.airlineContactedAt && !claim.paidAt && (
+                        <div className="text-sm font-medium text-amber-700 dark:text-amber-400" role="status">{t("status.limitSoon", { days: claim.daysToFilingLimit ?? 0, date: claim.filingLimit ?? "" })}</div>
+                      )}
                     </div>
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-sm">
                       {getStatusIcon(claim.status)}

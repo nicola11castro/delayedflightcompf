@@ -122,6 +122,7 @@ const claimSubmissionSchema = insertClaimSchema
     serviceLevel: z.enum(["managed", "kit"]).optional(),
     triage: z.string().max(5000).optional(), // JSON of TriageAnswers (multipart sends text)
     mealVouchers: z.string().trim().max(100).optional(),
+    airlineReasonText: z.string().trim().max(2000).optional().transform((v) => (v ? v : undefined)),
     poaConsent: formBoolean.refine((value) => value === true, {
       message: "Power of Attorney consent is required to proceed with claim",
     }),

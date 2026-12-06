@@ -8,6 +8,7 @@ import { pool } from "./db";
 const STATEMENTS = [
   `ALTER TABLE claims ADD COLUMN IF NOT EXISTS assigned_to varchar`,
   `ALTER TABLE claims ADD COLUMN IF NOT EXISTS kit_paid_cents integer`,
+  `ALTER TABLE claims ADD COLUMN IF NOT EXISTS airline_reason_text text`,
 ];
 
 export async function runMigrations(): Promise<void> {

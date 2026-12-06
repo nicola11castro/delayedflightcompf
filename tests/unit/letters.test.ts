@@ -38,3 +38,12 @@ test("a rebuttal exists for every refusal kind, in both languages, with a 10-day
   assert.ok(rebuttalLetter(base, "silence").body.includes("2026-11-05"));
   assert.ok(rebuttalLetter(base, "safety").body.includes("aircraft registration"));
 });
+
+test("the airline's exact words and the flight record go into the demand letter", () => {
+  const withWords = demandLetter({ ...base, airlineReasonText: "  Your flight is delayed due to   crew availability. " } as Claim);
+  assert.ok(withWords.body.includes('in its own words, was: "Your flight is delayed due to crew availability."'));
+  const withRecord = demandLetter({ ...base, flightData: { provider: "aviationstack", delayMinutes: 372, actualArrival: "2026-11-01T21:47:00Z" } } as Claim);
+  assert.ok(withRecord.body.includes("According to flight records (aviationstack), the aircraft arrived at 21:47 UTC 6 h 12 behind schedule."));
+  const fr = demandLetter({ ...base, language: "fr", flightData: { provider: "aviationstack", delayMinutes: 185 } } as Claim);
+  assert.ok(fr.body.includes("3 h 05 de retard"));
+});

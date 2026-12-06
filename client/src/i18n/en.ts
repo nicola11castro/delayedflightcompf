@@ -843,6 +843,15 @@ By checking the box, you consent to receive marketing emails.`,
   "kit.rebuttalSilence": "They never answered",
   "kit.rebuttalOther": "Something else or no real explanation",
   "kit.rebuttalCopy": "Copy the reply",
+  "claim.airlineWords": "What did the airline say, word for word? (optional)",
+  "claim.airlineWordsPlaceholder": "e.g. Your flight is delayed due to crew availability.",
+  "claim.airlineWordsHelp": "Copy the airline's message exactly as written. Before it disappears, take a screenshot of the app notification, text or email and add it to your documents in the next step: it is often the strongest piece of evidence you have.",
+  "claim.limitSoon": "Hurry: the one-year limit to claim from the airline ends in {days} day(s), on {date}. Submit today and we send the letter first.",
+  "claim.measuredUnder": "Flight records show this flight arrived {measured} late. Compensation starts at 3 hours at your final destination. If you had a connection or arrived later than this flight, keep your own delay; otherwise this claim will not succeed.",
+  "claim.measuredMismatch": "Flight records show this flight arrived {measured} late, which is a different band from the one you chose. Airlines check this. Keep your choice only if you reached your final destination later than the flight itself (a missed connection, for example).",
+  "claim.measuredMatch": "Flight records confirm {measured} of delay for this flight.",
+  "kit.limitSoon": "{days} day(s) left: send your letter now",
+  "status.limitSoon": "The one-year limit to claim from the airline ends in {days} day(s), on {date}. This file is treated as urgent.",
 } as const;
 
 export type TranslationKey = keyof typeof en;

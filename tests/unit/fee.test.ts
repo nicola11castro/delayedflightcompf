@@ -24,3 +24,11 @@ test("no kit paid: the full fee is due", () => {
 test("garbage in, zero out", () => {
   assert.deepEqual(applyKitCredit(Number.NaN, -500), { gross: 0, credit: 0, due: 0 });
 });
+
+test("one-year filing limit: urgent under 30 days, expired after", async () => {
+  const { filingLimitFor } = await import("../../shared/appr");
+  const now = new Date("2026-12-06T12:00:00Z");
+  assert.deepEqual(filingLimitFor("2025-12-20", now), { limit: "2026-12-20", daysLeft: 14, urgent: true, expired: false });
+  assert.equal(filingLimitFor("2026-06-01", now).urgent, false);
+  assert.equal(filingLimitFor("2025-11-01", now).expired, true);
+});

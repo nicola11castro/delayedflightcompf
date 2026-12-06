@@ -124,6 +124,43 @@ losing party, and the carrier will have to prove its defence.
 - A pre-existing phone overflow was found and fixed: the French "download my small-claims file"
   button did not wrap at 390px.
 
+## 3b. Second round the same day: evidence, verification, urgency
+
+Built after the owner agreed to the follow-ups in §4. Items 1 (the flight-data key) and 3 (more
+verified claim pages) stay open because they are configuration and verification, not code.
+
+- **The airline's exact words, captured at intake.** A new optional field on step 1 asks
+  "What did the airline say, word for word?", with the instruction to screenshot the app
+  notification, text or email before it disappears and add it in the documents step. The text
+  is stored on the claim (`airline_reason_text`, added by the boot migration), quoted verbatim
+  in the demand letter ("The reason the airline gave, in its own words, was: …") and in the
+  small-claims statement, and shown to the team on the claim page. An airline's own sentence,
+  dated before it knew a claim was coming, is the best evidence of cause we will ever hold.
+- **The measured delay talks back.** When the free check found the flight, the measured delay
+  now travels into the form. Under three hours, the passenger is told plainly that compensation
+  starts at three hours at the final destination and asked whether they had a connection. When
+  the measured band differs from the one chosen, they are warned that airlines check this and
+  told the one case where their choice is right (a missed connection). When it matches, it says
+  so. Fewer doomed files are submitted; the eligible connecting-flight cases are kept.
+- **Measured delay in the demand letter.** When flight data is on the claim, the letter opens
+  with the record: "According to flight records (provider), the aircraft arrived at 21:47 UTC
+  6 h 12 behind schedule." The airline knows from the first page that the delay is not in
+  dispute.
+- **The one-year limit as a visible deadline.** A shared `filingLimitFor(flightDate)` helper
+  gives the limit date, days left and an "urgent" flag under 30 days. It shows on the form as
+  soon as the date is typed ("Hurry: the one-year limit ends in 15 days"), on the public tracker
+  and in the status API, in the kit next to the last day to claim, and on the team dashboard as
+  a red "Limit in 15d" badge (or "Limit passed") on open files. Urgent files sort themselves to
+  the front without anyone counting.
+
+![Form with the urgency note, the under-three-hours warning and the airline's-words field](05-form-evidence-urgency-en.png)
+
+![The band mismatch warning, French, on a phone](06-form-mismatch-fr-mobile.png)
+
+Tests added: letter quotes and flight record (unit), filing-limit arithmetic (unit), the
+quoted words in the kit letter and the urgency fields on the status API (API suite, now 51
+checks). Journey and a11y suites rerun clean.
+
 ## 4. What remains, ranked by how much it moves the win rate
 
 1. **Flight data key (AviationStack or equivalent).** With a key, every file gets an
@@ -190,8 +227,8 @@ product should route them to a referral rather than handle them.
 | Check | Result |
 | --- | --- |
 | `npm run check` | clean |
-| `npm run test:unit` | 8 tests pass (5 fee, 3 letters) |
-| `npm run test:api` | 48/48 |
+| `npm run test:unit` | 10 tests pass (fee, filing limit, letters) |
+| `npm run test:api` | 51/51 |
 | `npm run test:a11y` | 46/46 page states clean |
 | Kit rebuttal in browser, EN and FR, desktop and 390px phone | renders, swaps on selection, no sideways overflow |
 | `npm run build` | see commit CI |

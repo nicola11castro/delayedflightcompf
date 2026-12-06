@@ -107,7 +107,7 @@ export default function KitPage() {
               <div><strong>{t("sign.claim")}:</strong> <span className="font-mono">{kit.claimId}</span></div>
               <div><strong>{t("sign.flight")}:</strong> {kit.flightNumber} · {kit.flightDate}</div>
               <div><strong>{t("sign.estimate")}:</strong> {kit.compensationAmount ? `$${Number(kit.compensationAmount).toFixed(0)} CAD` : "—"}</div>
-              <div><strong>{t("kit.filingLimit")}:</strong> {kit.filingLimit}</div>
+              <div><strong>{t("kit.filingLimit")}:</strong> {kit.filingLimit}{(() => { const d = Math.ceil((new Date(`${kit.filingLimit}T00:00:00Z`).getTime() - Date.now()) / 86400000); return d >= 0 && d < 30 ? <span className="ml-2 font-semibold text-amber-700 dark:text-amber-400">{t("kit.limitSoon", { days: d })}</span> : null; })()}</div>
               {kit.eligibility && <p className="sm:col-span-2 text-sm text-muted-foreground">{kit.eligibility.reason}</p>}
             </div>
 

@@ -35,6 +35,14 @@ export function demandLetter(claim: Claim): { subject: string; body: string } {
     ? (fr ? `${perPassenger} par passager, soit ${money(String(Number(claim.compensationAmount) * party), fr)} pour les ${party} passagers de la réservation` : `${perPassenger} per passenger, i.e. ${money(String(Number(claim.compensationAmount) * party), fr)} for the ${party} passengers on the booking`)
     : perPassenger;
   const section = denied ? "20" : "19";
+  const quoted = claim.airlineReasonText?.trim() ? claim.airlineReasonText.trim().replace(/\s+/g, " ").slice(0, 600) : "";
+  const fd = claim.flightData;
+  const hhmm = (iso?: string) => (iso ? new Date(iso).toISOString().slice(11, 16) : "");
+  const record = fd && fd.delayMinutes != null && fd.delayMinutes > 0
+    ? fr
+      ? `Selon les données de vol (${fd.provider}), l'appareil est arrivé${fd.actualArrival ? ` à ${hhmm(fd.actualArrival)} UTC` : ""} avec ${Math.floor(fd.delayMinutes / 60)} h ${String(fd.delayMinutes % 60).padStart(2, "0")} de retard sur l'horaire prévu.`
+      : `According to flight records (${fd.provider}), the aircraft arrived${fd.actualArrival ? ` at ${hhmm(fd.actualArrival)} UTC` : ""} ${Math.floor(fd.delayMinutes / 60)} h ${String(fd.delayMinutes % 60).padStart(2, "0")} behind schedule.`
+    : "";
 
   if (fr) {
     return {
@@ -49,7 +57,7 @@ Madame, Monsieur,
 
 Je, ${claim.passengerName}, étais passager du vol ${claim.flightNumber} du ${claim.flightDate}, de ${claim.departureAirport} à ${claim.arrivalAirport}.
 ${denied ? `On m'a refusé l'embarquement et je suis arrivé à destination avec un retard de ${claim.delayDuration} heures.` : `Ce vol a été ${claim.issueType === "cancelled" ? "annulé" : "retardé"} et je suis arrivé à ma destination finale avec un retard de ${claim.delayDuration} heures.`}
-${reasonLabel ? `La raison communiquée par la compagnie était : ${reasonLabel}.` : "Aucune raison ne m'a été communiquée, contrairement à l'article 13 du Règlement."}
+${record ? record + " " : ""}${quoted ? `La raison communiquée par la compagnie, dans ses propres mots, était : « ${quoted} ».` : reasonLabel ? `La raison communiquée par la compagnie était : ${reasonLabel}.` : "Aucune raison ne m'a été communiquée, contrairement à l'article 13 du Règlement."}
 
 Cette perturbation est attribuable au transporteur et n'était pas nécessaire par souci de sécurité. Il appartient au transporteur de prouver le contraire (Cour d'appel fédérale, WestJet c. Lareau, 2025 CAF 149, qui confirme qu'une pénurie d'équipage est attribuable au transporteur). Les décisions d'exploitation, les problèmes d'équipage et l'entretien courant ne sont pas des exceptions au Règlement. Si vous invoquez une raison hors de votre contrôle ou liée à la sécurité, veuillez me transmettre, dans votre réponse, la raison précise et les documents qui l'appuient, y compris la cause du vol précédent si le retard s'est propagé d'un autre vol, et les mesures que vous aviez prises pour en limiter les effets.
 
@@ -78,7 +86,7 @@ Dear Sir or Madam,
 
 I, ${claim.passengerName}, was a passenger on flight ${claim.flightNumber} on ${claim.flightDate}, from ${claim.departureAirport} to ${claim.arrivalAirport}.
 ${denied ? `I was denied boarding and arrived at my destination ${claim.delayDuration} hours late.` : `The flight was ${claim.issueType === "cancelled" ? "cancelled" : "delayed"} and I arrived at my final destination ${claim.delayDuration} hours late.`}
-${reasonLabel ? `The reason the airline gave was: ${reasonLabel}.` : "No reason was communicated to me, contrary to section 13 of the Regulations."}
+${record ? record + " " : ""}${quoted ? `The reason the airline gave, in its own words, was: "${quoted}".` : reasonLabel ? `The reason the airline gave was: ${reasonLabel}.` : "No reason was communicated to me, contrary to section 13 of the Regulations."}
 
 This disruption was within the carrier's control and was not required for safety purposes. The burden of proving otherwise rests with the carrier (Federal Court of Appeal, WestJet v. Lareau, 2025 FCA 149, which confirms that a crew shortage is within the carrier's control). Operational decisions, crew problems and routine maintenance are not exceptions under the Regulations. If you rely on a reason outside your control or related to safety, please include in your response the specific reason and the records that support it, including the cause of the earlier flight where the delay was carried over from another flight, and the steps you took to limit its effects.
 

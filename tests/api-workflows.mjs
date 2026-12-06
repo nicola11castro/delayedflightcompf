@@ -43,7 +43,7 @@ function claimForm(fields) {
 const anon = new Client();
 
 // 1. French managed claim, large carrier, 6-9h, crew scheduling
-let r = await anon.req("POST", "/api/claims", claimForm({ language: "fr", passengerName: "Marie Tremblay" }));
+let r = await anon.req("POST", "/api/claims", claimForm({ language: "fr", passengerName: "Marie Tremblay", airlineReasonText: "  Votre vol est retardé en raison de la disponibilité de l'équipage.  " }));
 check("FR claim created", r.status === 201 || r.status === 200, `status ${r.status}`);
 const claimFr = r.data;
 check("FR claim: $700 per passenger", claimFr?.triageResult?.perPassenger === 700, String(claimFr?.triageResult?.perPassenger));
@@ -98,6 +98,13 @@ check("Lookup by email needs sign-in", r.status === 401, `status ${r.status}`);
 const kitPath = new URL(claimFr.kitUrl).pathname.replace("/kit/", "/api/claims/") + "/kit" + new URL(claimFr.kitUrl).search;
 r = await anon.req("GET", kitPath);
 check("Kit status with token", r.status === 200, `status ${r.status}`);
+check("Kit letter quotes the airline's exact words", /dans ses propres mots, était : « Votre vol est retardé en raison de la disponibilité de l'équipage\. »/.test(r.data?.letter?.body ?? ""), (r.data?.letter?.body ?? "").slice(0, 60));
+r = await anon.req("GET", `/api/claims/status/${encodeURIComponent(claimFr.claimId)}`);
+check("Public status carries the one-year limit (not urgent for a 20-day-old flight)", r.status === 200 && typeof r.data?.filingLimit === "string" && r.data?.filingUrgent === false && r.data?.daysToFilingLimit > 300, `status ${r.status} limit=${r.data?.filingLimit} days=${r.data?.daysToFilingLimit}`);
+r = await anon.req("POST", "/api/claims", claimForm({ flightDate: daysAgo(350) }));
+const urgentId = r.data?.claimId;
+r = await anon.req("GET", `/api/claims/status/${encodeURIComponent(urgentId ?? "x")}`);
+check("A flight 350 days old is flagged urgent (under 30 days to the limit)", r.status === 200 && r.data?.filingUrgent === true && r.data?.daysToFilingLimit <= 16, `status ${r.status} urgent=${r.data?.filingUrgent} days=${r.data?.daysToFilingLimit}`);
 r = await anon.req("GET", kitPath.split("?")[0]);
 check("Kit status without token refused", r.status === 403 || r.status === 404, `status ${r.status}`);
 r = await anon.req("POST", kitPath, {});

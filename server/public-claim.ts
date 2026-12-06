@@ -3,7 +3,7 @@
  * see without signing in. No email, no internal notes, no admin fields.
  */
 import type { Claim, User } from "@shared/schema";
-import { applyKitCredit } from "@shared/appr";
+import { applyKitCredit, filingLimitFor } from "@shared/appr";
 import { buildTimeline, type Timeline } from "@shared/timeline";
 
 export interface PublicClaimView {
@@ -32,6 +32,10 @@ export interface PublicClaimView {
   escalationPath: string | null;
   paidAt: string | null;
   documents: number;
+  /** one-year limit to claim from the airline */
+  filingLimit: string;
+  daysToFilingLimit: number;
+  filingUrgent: boolean;
   /** first name of the team member following the file */
   handledBy: string | null;
   timeline: Timeline;
@@ -98,6 +102,9 @@ export function publicClaimView(claim: Claim, handler?: Pick<User, "firstName" |
     smallClaimsFiledAt: isoOrNull(claim.smallClaimsFiledAt),
     escalationPath: claim.escalationPath ?? null,
     paidAt: isoOrNull(claim.paidAt),
+    filingLimit: filingLimitFor(claim.flightDate, now).limit,
+    daysToFilingLimit: filingLimitFor(claim.flightDate, now).daysLeft,
+    filingUrgent: filingLimitFor(claim.flightDate, now).urgent,
     documents,
     handledBy: handler ? (handler.firstName?.trim() || null) : null,
     timeline,

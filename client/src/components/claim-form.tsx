@@ -8,6 +8,7 @@ import { scanBoardingPass } from "@/lib/boarding-pass-ocr";
 import type { ClaimPrefill } from "./flight-check";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -18,7 +19,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useLang, useDynamicT } from "@/i18n";
 import { insertClaimSchema } from "@shared/schema";
 import { ConsentCheckboxes } from "./consent-checkboxes";
-import { delayReasons, bandsForIssue, getReasonStatus, ISSUE_TYPES } from "@shared/appr";
+import { delayReasons, bandsForIssue, getReasonStatus, ISSUE_TYPES, delayBandFromHours, filingLimitFor } from "@shared/appr";
 import { ApprValidationModal } from "./appr-validation-modal";
 import { TriageStep } from "./triage-step";
 import { TRIAGE_DEFAULTS, type TriageAnswers, type TriageResult } from "@shared/triage";
@@ -54,6 +55,7 @@ export function ClaimForm() {
   const [prefilled, setPrefilled] = useState(false);
   const [scanState, setScanState] = useState<string | null>(null);
   const [triage, setTriage] = useState<TriageAnswers>(TRIAGE_DEFAULTS);
+  const [providerDelay, setProviderDelay] = useState<number | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -93,6 +95,7 @@ export function ClaimForm() {
   const applyPrefill = (data: ClaimPrefill) => {
     const entries = Object.entries(data) as [keyof ClaimPrefill, string | undefined][];
     for (const [key, value] of entries) {
+      if (key === "providerDelayMinutes") { setProviderDelay(value ? Number(value) : null); continue; }
       if (value) form.setValue(key as keyof ClaimFormData, value, { shouldDirty: true, shouldValidate: false });
     }
     setSubmittedClaim(null);
@@ -141,6 +144,7 @@ export function ClaimForm() {
         issueType: data.issueType,
         delayDuration: data.delayDuration,
         delayReason: data.delayReason,
+        airlineReasonText: data.airlineReasonText || "",
         mealVouchers: data.mealVouchers || "",
         poaRequested: data.poaRequested || false,
         poaConsent: data.allClaimConsentsAccepted,
@@ -329,6 +333,9 @@ export function ClaimForm() {
                         <FormItem>
                           <FormLabel>{t("claim.flightDate")}</FormLabel>
                           <FormControl><Input type="date" {...field} /></FormControl>
+                          {/^\d{4}-\d{2}-\d{2}$/.test(field.value || "") && filingLimitFor(field.value).urgent && (
+                            <p className="text-sm font-medium text-amber-700 dark:text-amber-400" role="status">{t("claim.limitSoon", { days: filingLimitFor(field.value).daysLeft, date: filingLimitFor(field.value).limit })}</p>
+                          )}
                           <FormMessage>{message(fieldState.error?.message)}</FormMessage>
                         </FormItem>
                       )} />
@@ -401,6 +408,13 @@ export function ClaimForm() {
                                 </SelectContent>
                               </Select>
                             </FormControl>
+                            {providerDelay != null && (() => {
+                              const measured = `${Math.floor(providerDelay / 60)}h${String(providerDelay % 60).padStart(2, "0")}`;
+                              const band = delayBandFromHours(providerDelay / 60);
+                              if (providerDelay < 180) return <p className="text-sm text-amber-700 dark:text-amber-400" role="status">{t("claim.measuredUnder", { measured })}</p>;
+                              if (field.value && band && band !== field.value) return <p className="text-sm text-amber-700 dark:text-amber-400" role="status">{t("claim.measuredMismatch", { measured })}</p>;
+                              return <p className="text-sm text-muted-foreground">{t("claim.measuredMatch", { measured })}</p>;
+                            })()}
                             <FormMessage>{message(fieldState.error?.message)}</FormMessage>
                           </FormItem>
                         )} />
@@ -422,6 +436,16 @@ export function ClaimForm() {
                             </FormControl>
                             <p className="text-sm text-muted-foreground">{t("claim.reasonHelp")}</p>
                             <FormMessage>{message(fieldState.error?.message)}</FormMessage>
+                          </FormItem>
+                        )} />
+
+                        <FormField control={form.control} name="airlineReasonText" render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{t("claim.airlineWords")}</FormLabel>
+                            <FormControl>
+                              <Textarea placeholder={t("claim.airlineWordsPlaceholder")} rows={3} maxLength={2000} value={field.value || ""} onChange={field.onChange} onBlur={field.onBlur} />
+                            </FormControl>
+                            <p className="text-sm text-muted-foreground">{t("claim.airlineWordsHelp")}</p>
                           </FormItem>
                         )} />
 

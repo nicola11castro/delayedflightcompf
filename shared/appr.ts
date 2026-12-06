@@ -310,3 +310,17 @@ export function calculateCompensation(
     reason: `Eligible for compensation under ${airline.category} airline rules`,
   };
 }
+
+/**
+ * The one-year limit to claim from the airline (APPR s. 19(4)): the flight
+ * date plus one year. daysLeft is negative once it has passed; "urgent" is
+ * under 30 days, the point where a file must move first.
+ */
+export const FILING_URGENT_DAYS = 30;
+export function filingLimitFor(flightDate: string, now: Date = new Date()): { limit: string; daysLeft: number; urgent: boolean; expired: boolean } {
+  const limit = new Date(`${flightDate}T00:00:00Z`);
+  limit.setUTCFullYear(limit.getUTCFullYear() + 1);
+  const daysLeft = Math.ceil((limit.getTime() - now.getTime()) / 86400000);
+  return { limit: limit.toISOString().slice(0, 10), daysLeft, urgent: daysLeft >= 0 && daysLeft < FILING_URGENT_DAYS, expired: daysLeft < 0 };
+}
+
